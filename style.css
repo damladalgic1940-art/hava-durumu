@@ -195,6 +195,7 @@ html, body {
   height: 130px;
 }
 
+
 /* =====================================
    7. MOBİL EKRAN DÜZENİ
    ===================================== */
@@ -237,7 +238,7 @@ html, body {
   .top .loc {
     width: 100%;
     margin: 0;
-    font-size: 0.8rem;
+    font-size: .8rem;
     white-space: normal;
   }
 
@@ -261,35 +262,71 @@ html, body {
   /* GÜN KARTLARI */
 
   .days {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+    width: 100%;
+    margin-bottom: 18px;
   }
 
   .day {
     width: 100%;
-    height: 90px;
-    min-height: 90px;
-    padding: 10px 12px;
-    border-radius: 14px;
-  }
-
-  .day.today {
-    height: auto;
-    min-height: 120px;
+    height: 145px !important;
+    min-height: 145px;
+    max-height: 145px;
+    padding: 10px 6px;
+    border-radius: 15px;
+    justify-content: space-around;
+    min-width: 0;
   }
 
   .day .nm {
-    min-width: 65px;
-    font-size: 0.78rem;
+    width: 80%;
+    min-width: 0;
+    font-size: .76rem;
+    padding-bottom: 6px;
   }
 
   .day .ic {
-    font-size: 1.6rem;
+    font-size: 1.8rem;
   }
 
   .day .t {
-    font-size: 1.05rem;
+    font-size: 1.2rem;
+  }
+
+  .day small {
+    font-size: .65rem;
+  }
+
+  .day.today {
+    grid-column: 1 / -1;
+    height: 145px !important;
+    min-height: 145px;
+    max-height: 145px;
+  }
+
+  .today .hd {
+    padding: 9px 13px;
+    font-size: .8rem;
+  }
+
+  .today .bd {
+    padding: 10px 14px 0;
+  }
+
+  .today .big {
+    font-size: 2.4rem;
+  }
+
+  .today .ic {
+    font-size: 2.7rem;
+  }
+
+  .today .info {
+    padding: 8px 13px;
+    font-size: .65rem;
+    gap: 6px;
   }
 
   /* GÜN SEÇİMİ */
@@ -307,7 +344,7 @@ html, body {
 
   .range button {
     margin: 0;
-    font-size: 0.85rem;
+    font-size: .85rem;
   }
 
   .seg {
@@ -317,7 +354,7 @@ html, body {
   .seg button {
     flex: 1;
     padding: 8px 4px;
-    font-size: 0.7rem;
+    font-size: .7rem;
   }
 
   /* SAATLİK KARTLAR */
@@ -335,31 +372,80 @@ html, body {
   /* HARİTA */
 
   .map {
+    position: relative;
     width: 100%;
-    min-height: 260px;
-    height: 260px;
+    height: 280px;
+    min-height: 280px;
+    max-height: 280px;
+    flex: none;
+    border-radius: 16px;
+    overflow: hidden;
   }
 
-  .map.fullscreen {
-    position: fixed !important;
-    width: 100vw !important;
-    height: 100dvh !important;
-    max-width: none !important;
-    min-height: 0;
-    top: 0;
-    left: 0;
-    z-index: 1000;
+  .stage {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .stage svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .mk {
+    min-width: 26px;
+    height: 26px;
+    padding: 0 5px;
+    font-size: 10px;
+  }
+
+  .mk em {
+    font-size: 9px;
+    padding: 3px 5px;
   }
 
   .promo {
-    width: 125px;
-    padding: 8px;
-    left: 8px;
-    bottom: 8px;
+    display: none;
   }
 
-  .promo p {
-    font-size: 0.62rem;
+  .zoom {
+    right: 8px;
+    gap: 7px;
+  }
+
+  .zoom button,
+  .mbtn {
+    width: 30px;
+    height: 30px;
+    font-size: 13px;
+  }
+
+  .tag {
+    top: 10px;
+    font-size: 10px;
+    padding: 5px 9px;
+  }
+
+  .sea {
+    font-size: 9px;
+  }
+
+  /* TAM EKRAN HARİTA */
+
+  .map.fullscreen {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    border-radius: 0;
+    z-index: 1000;
   }
 
   /* ŞEHİR KARTLARI */
@@ -394,7 +480,6 @@ html, body {
     padding: 25px 18px;
     border-radius: 22px;
   }
-
 }
 
 /* =====================================
@@ -407,27 +492,37 @@ html, body {
     padding: 9px;
   }
 
+  .days {
+    gap: 7px;
+  }
+
   .day {
-    height: 82px;
-    min-height: 82px;
-    padding: 8px;
+    height: 135px !important;
+    min-height: 135px;
+    max-height: 135px;
+    padding: 8px 4px;
   }
 
   .day .nm {
-    min-width: 55px;
-    font-size: 0.72rem;
+    font-size: .7rem;
   }
 
   .day .ic {
-    font-size: 1.4rem;
+    font-size: 1.6rem;
   }
 
   .day .t {
-    font-size: 0.95rem;
+    font-size: 1.05rem;
   }
 
   .day small {
-    font-size: 0.62rem;
+    font-size: .6rem;
+  }
+
+  .day.today {
+    height: 135px !important;
+    min-height: 135px;
+    max-height: 135px;
   }
 
   .today .big {
@@ -435,22 +530,21 @@ html, body {
   }
 
   .today .ic {
-    font-size: 2.5rem;
+    font-size: 2.4rem;
   }
 
   .pill {
     padding: 7px 9px;
-    font-size: 0.68rem;
+    font-size: .68rem;
   }
 
   .city b {
-    font-size: 0.82rem;
+    font-size: .82rem;
   }
 
   .hour {
     flex-basis: 56px;
   }
-
 }
 
 /* =====================================
@@ -469,198 +563,11 @@ html, body {
     min-width: 0;
   }
 
-  img,
-  svg {
+  img {
     max-width: 100%;
   }
 
   .results {
     max-width: 100%;
-  }
-
-}
-/* =================================
-   MOBİL HARİTA DÜZENLEMESİ
-   ================================= */
-
-@media (max-width: 768px) {
-
-  .map {
-    position: relative;
-    width: 100%;
-    height: 300px;
-    min-height: 300px;
-    max-height: 300px;
-    border-radius: 18px;
-    overflow: hidden;
-    margin-bottom: 18px;
-  }
-
-  .stage {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-  }
-
-  .stage svg {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-  }
-
-  .mk {
-    min-width: 27px;
-    height: 27px;
-    font-size: 11px;
-    padding: 0 5px;
-  }
-
-  .mk em {
-    font-size: 10px;
-    padding: 3px 6px;
-  }
-
-  .promo {
-    display: none;
-  }
-
-  .zoom {
-    right: 9px;
-    gap: 7px;
-  }
-
-  .zoom button,
-  .mbtn {
-    width: 30px;
-    height: 30px;
-    font-size: 13px;
-  }
-
-  .tag {
-    top: 10px;
-    font-size: 10px;
-    padding: 5px 9px;
-  }
-
-  .sea {
-    font-size: 9px;
-  }
-
-  .map.fullscreen {
-    width: 100vw;
-    height: 100dvh;
-    max-height: none;
-    min-height: 0;
-    border-radius: 0;
-  }
-}
-/* =================================
-   MOBİL GÜNLÜK HAVA DURUMU
-   ================================= */
-
-@media (max-width: 768px) {
-
-  .days {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-    width: 100%;
-    margin-bottom: 20px;
-  }
-
-  .day {
-    width: 100%;
-    min-width: 0;
-    height: 155px;
-    min-height: 155px;
-    max-height: 155px;
-    padding: 12px 6px;
-    border-radius: 16px;
-    font-size: 0.8rem;
-    gap: 5px;
-  }
-
-  .day .nm {
-    width: 80%;
-    padding-bottom: 6px;
-    font-size: 0.78rem;
-  }
-
-  .day .ic {
-    font-size: 2rem;
-  }
-
-  .day .t {
-    font-size: 1.25rem;
-  }
-
-  .day small {
-    font-size: 0.65rem;
-  }
-
-  .day.today {
-    grid-column: 1 / -1;
-    height: 145px;
-    min-height: 145px;
-    max-height: 145px;
-    border-radius: 16px;
-  }
-
-  .today .hd {
-    padding: 9px 13px;
-    font-size: 0.8rem;
-  }
-
-  .today .bd {
-    padding: 10px 14px 0;
-  }
-
-  .today .big {
-    font-size: 2.5rem;
-  }
-
-  .today .ic {
-    font-size: 2.8rem;
-  }
-
-  .today .info {
-    padding: 8px 13px;
-    font-size: 0.65rem;
-    gap: 6px;
-  }
-}
-
-/* KÜÇÜK TELEFONLAR */
-
-@media (max-width: 400px) {
-
-  .days {
-    gap: 8px;
-  }
-
-  .day {
-    height: 140px;
-    min-height: 140px;
-    max-height: 140px;
-  }
-
-  .day .ic {
-    font-size: 1.8rem;
-  }
-
-  .day .t {
-    font-size: 1.15rem;
-  }
-
-  .day.today {
-    height: 135px;
-    min-height: 135px;
-    max-height: 135px;
-  }
-
-  .today .big {
-    font-size: 2.2rem;
   }
 }
