@@ -1,241 +1,35 @@
 
-/* =====================================
-   1. GENEL BOYUTLAR
-   ===================================== */
-
-* {
-  box-sizing: border-box;
-}
-
-html, body {
-  width: 100%;
-  max-width: 100%;
-  overflow-x: hidden;
-}
-
-.app {
-  width: 100%;
-  min-height: 100vh;
-  padding: 16px 20px;
-  overflow-x: hidden;
-}
-
-.grid {
-  width: 100%;
-  grid-template-columns: minmax(0, 1fr) 280px;
-  gap: 20px;
-}
-
-.left, .right {
-  min-width: 0;
-}
-
-.right {
-  max-height: 80vh;
-  overflow-y: auto;
-}
-
-/* =====================================
-   2. GÜNLÜK HAVA DURUMU
-   ===================================== */
-
-.days {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  width: 100%;
-  margin-bottom: 18px;
-}
-
-.day {
-  width: 100%;
-  height: 105px;
-  min-height: 105px;
-  padding: 12px 16px;
-  border-radius: 16px;
-  display: flex;
-  flex-direction: row;
-  justify-content: space-between;
-  align-items: center;
-  font-size: .85rem;
-}
-
-.day .nm {
-  width: auto;
-  min-width: 75px;
-  border: 0;
-  padding: 0;
-  font-size: .85rem;
-}
-
-.day .ic {
-  font-size: 1.8rem;
-}
-
-.day .t {
-  font-size: 1.2rem;
-}
-
-.day small {
-  font-size: .7rem;
-  margin: 0;
-}
-
-.day.today {
-  height: auto;
-  min-height: 130px;
-  display: flex;
-  flex-direction: column;
-  padding: 0;
-  overflow: hidden;
-}
-
-.today .hd {
-  padding: 10px 14px;
-}
-
-.today .bd {
-  padding: 12px 14px 0;
-}
-
-.today .big {
-  font-size: 2.5rem;
-}
-
-.today .ic {
-  font-size: 3rem;
-}
-
-.today .info {
-  padding: 10px 14px;
-  font-size: .7rem;
-}
-
-/* =====================================
-   3. ŞEHİR KARTLARI
-   ===================================== */
-
-.cities {
-  gap: 8px;
-  max-height: 65vh;
-}
-
-.city-wrap {
-  margin-bottom: 6px;
-}
-
-.city {
-  width: 100%;
-  min-width: 0;
-  padding: 12px 14px;
-  border-radius: 15px;
-}
-
-.city b {
-  font-size: .9rem;
-  margin-bottom: 5px;
-}
-
-.city small,
-.city span {
-  font-size: .7rem;
-}
-
-.city .r i {
-  font-size: 1.6rem;
-}
-
-.city .r strong {
-  font-size: 1.1rem;
-}
-
-/* =====================================
-   4. SAATLİK TAHMİN
-   ===================================== */
-
-.hourly-wrap {
-  margin: 8px 0 16px;
-  min-width: 0;
-}
-
-.hourly {
-  display: flex;
-  gap: 7px;
-  max-width: 100%;
-}
-
-.hour {
-  flex: 0 0 65px;
-  padding: 10px 4px;
-  border-radius: 14px;
-}
-
-/* =====================================
-   5. HARİTA
-   ===================================== */
-
-.map {
-  position: relative;
-  width: 100%;
-  min-height: 260px;
-  border-radius: 18px;
-  margin-bottom: 16px;
-  overflow: hidden;
-}
-
-.stage {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-.stage svg {
-  width: 100%;
-  height: 100%;
-}
-
-.promo {
-  width: 160px;
-  padding: 12px;
-  border-radius: 16px;
-}
-
-/* =====================================
-   6. GRAFİK
-   ===================================== */
-
-.chart-wrap {
-  margin: 8px 0 18px;
-}
-
-.chart {
-  height: 130px;
-}
-
-/* =====================================
-   7. MOBİL DÜZEN
-   ===================================== */
+/* =========================================
+   MOBİL DÜZEN - ESKİ TASARIMI KORUYAN SÜRÜM
+   ========================================= */
 
 @media (max-width: 768px) {
 
+  /* GENEL */
+
+  html, body {
+    width: 100%;
+    overflow-x: hidden;
+  }
+
   .app {
     width: 100%;
-    padding: 12px;
+    min-height: 100vh;
+    padding: 14px;
+    overflow-x: hidden;
   }
 
   .grid {
     display: flex;
     flex-direction: column;
-    gap: 20px;
     width: 100%;
+    gap: 22px;
   }
 
   .left,
   .right {
     width: 100%;
     min-width: 0;
-    max-width: 100%;
   }
 
   .right {
@@ -249,19 +43,18 @@ html, body {
   .top {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 16px;
+    gap: 10px;
+    margin-bottom: 20px;
   }
 
-  .top .loc {
-    width: 100%;
-    margin: 0;
-    font-size: .8rem;
+  .loc {
     white-space: normal;
+    font-size: .8rem;
+    margin-left: 5px;
   }
 
   .search-wrap {
-    order: 5;
+    order: 10;
     flex: 1 1 100%;
     width: 100%;
     margin: 0;
@@ -269,97 +62,6 @@ html, body {
 
   .user-btn {
     margin-left: auto;
-    padding: 5px 10px;
-  }
-
-  .settings-btn {
-    margin-left: 0;
-    flex-shrink: 0;
-  }
-
-  /* GÜNLER */
-
-  .days {
-    display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 10px !important;
-    width: 100%;
-    margin-bottom: 20px;
-  }
-
-  .day {
-    width: 100%;
-    min-width: 0;
-    height: 150px !important;
-    min-height: 150px !important;
-    max-height: 150px !important;
-    padding: 10px 5px;
-    border-radius: 15px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-around;
-    align-items: center;
-    overflow: hidden;
-  }
-
-  .day .nm {
-    width: 85%;
-    min-width: 0;
-    text-align: center;
-    font-size: .76rem;
-    padding-bottom: 6px;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .day .ic {
-    font-size: 1.9rem;
-    line-height: 1;
-  }
-
-  .day .t {
-    font-size: 1.2rem;
-  }
-
-  .day small {
-    font-size: .65rem;
-  }
-
-  /* BUGÜN KARTI */
-
-  .day.today {
-    grid-column: 1 / -1;
-    width: 100%;
-    height: 150px !important;
-    min-height: 150px !important;
-    max-height: 150px !important;
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    justify-content: flex-start;
-    padding: 0;
-  }
-
-  .today .hd {
-    padding: 9px 13px;
-    font-size: .8rem;
-  }
-
-  .today .bd {
-    padding: 10px 14px 0;
-  }
-
-  .today .big {
-    font-size: 2.4rem;
-  }
-
-  .today .ic {
-    font-size: 2.7rem;
-  }
-
-  .today .info {
-    padding: 8px 13px;
-    font-size: .65rem;
-    gap: 6px;
   }
 
   /* GÜN BAŞLIĞI */
@@ -368,53 +70,148 @@ html, body {
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    gap: 10px;
+    gap: 12px;
+    margin-bottom: 14px;
   }
 
   .range {
     display: flex;
-    gap: 12px;
+    align-items: center;
   }
 
   .range button {
     margin: 0;
-    font-size: .85rem;
+    font-size: .9rem;
   }
 
   .seg {
     width: 100%;
+    display: flex;
   }
 
   .seg button {
     flex: 1;
-    padding: 8px 4px;
+    padding: 10px 5px;
+    font-size: .75rem;
+  }
+
+  /* GÜN KARTLARI */
+
+  .days {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    width: 100%;
+    margin-bottom: 22px;
+  }
+
+  .day {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    height: 145px;
+    min-height: 145px;
+    padding: 12px 7px;
+    border-radius: 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    overflow: hidden;
+    font-size: .8rem;
+  }
+
+  .day .nm {
+    width: 85%;
+    min-width: 0;
+    padding-bottom: 7px;
+    font-size: .76rem;
+  }
+
+  .day .ic {
+    font-size: 1.9rem;
+  }
+
+  .day .t {
+    font-size: 1.15rem;
+  }
+
+  .day small {
+    font-size: .65rem;
+    margin: 0;
+  }
+
+  /* BUGÜN KARTI */
+
+  .day.today {
+    grid-column: 1 / -1;
+    width: 100%;
+    height: auto;
+    min-height: 145px;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    border-radius: 18px;
+  }
+
+  .today .hd {
+    padding: 11px 15px;
+    font-size: .85rem;
+  }
+
+  .today .bd {
+    padding: 12px 16px 0;
+  }
+
+  .today .big {
+    font-size: 2.5rem;
+  }
+
+  .today .ic {
+    font-size: 2.8rem;
+  }
+
+  .today .info {
+    padding: 10px 15px;
+    gap: 8px;
+    font-size: .68rem;
+  }
+
+  /* HARİTA BAŞLIĞI */
+
+  .map-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .map-head h2 {
+    font-size: 1rem;
+  }
+
+  .pill {
+    padding: 8px 11px;
     font-size: .7rem;
-  }
-
-  /* SAATLİK */
-
-  .hourly {
-    overflow-x: auto;
-    max-width: 100%;
-    padding-bottom: 6px;
-  }
-
-  .hour {
-    flex: 0 0 62px;
-    padding: 9px 3px;
+    white-space: nowrap;
   }
 
   /* HARİTA */
 
   .map {
     position: relative;
-    width: 100% !important;
-    height: 290px !important;
-    min-height: 290px !important;
-    max-height: 290px !important;
+    display: block;
+    width: 100%;
+    height: 300px;
+    min-height: 300px;
+    max-height: 300px;
     flex: none;
-    border-radius: 16px;
+    border-radius: 18px;
     overflow: hidden;
+    margin-bottom: 20px;
   }
 
   .stage {
@@ -433,23 +230,28 @@ html, body {
   }
 
   .mk {
-    min-width: 26px;
-    height: 26px;
+    min-width: 28px;
+    height: 28px;
     padding: 0 5px;
     font-size: 10px;
   }
 
   .mk em {
     font-size: 9px;
-    padding: 3px 5px;
+    padding: 3px 6px;
+  }
+
+  .sea {
+    font-size: 8px;
+    letter-spacing: .12em;
   }
 
   .promo {
-    display: none !important;
+    display: none;
   }
 
   .zoom {
-    right: 8px;
+    right: 9px;
     gap: 7px;
   }
 
@@ -466,79 +268,106 @@ html, body {
     padding: 5px 9px;
   }
 
-  .sea {
-    font-size: 9px;
-  }
-
   /* TAM EKRAN HARİTA */
 
   .map.fullscreen {
     position: fixed !important;
     inset: 0 !important;
     width: 100vw !important;
+    height: 100vh !important;
     height: 100dvh !important;
     min-height: 0 !important;
     max-height: none !important;
-    border-radius: 0 !important;
+    margin: 0;
+    border-radius: 0;
     z-index: 1000;
+  }
+
+  .map.fullscreen .stage {
+    width: 100%;
+    height: 100%;
+  }
+
+  /* SAATLİK */
+
+  .hourly-wrap {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .hourly {
+    width: 100%;
+    overflow-x: auto;
+    gap: 8px;
+  }
+
+  .hour {
+    flex: 0 0 62px;
+    padding: 10px 4px;
   }
 
   /* ŞEHİRLER */
 
+  .cities {
+    max-height: none;
+    overflow: visible;
+  }
+
+  .city-wrap {
+    width: 100%;
+    margin-bottom: 9px;
+  }
+
   .city {
-    padding: 11px 12px;
+    width: 100%;
+    padding: 12px;
   }
 
   .city .r i {
-    font-size: 1.4rem;
-  }
-
-  .cities {
-    max-height: none;
+    font-size: 1.5rem;
   }
 
   /* GRAFİK */
 
   .chart {
     width: 100%;
-    height: 120px;
+    height: 130px;
     overflow: hidden;
   }
 
-  /* FAVORİLER */
-
-  .city-wrap {
+  .chart-wrap {
     width: 100%;
+    min-width: 0;
   }
 
-  /* GİRİŞ VE AYARLAR */
+  /* GİRİŞ */
 
   .glass {
     width: calc(100% - 24px);
     max-width: 420px;
-    padding: 25px 18px;
-    border-radius: 22px;
+    padding: 28px 18px;
+    border-radius: 24px;
   }
 }
 
-/* =====================================
-   8. ÇOK KÜÇÜK TELEFONLAR
-   ===================================== */
+/* =========================================
+   ÇOK KÜÇÜK TELEFONLAR
+   ========================================= */
 
 @media (max-width: 380px) {
 
   .app {
-    padding: 9px;
+    padding: 10px;
   }
 
   .days {
-    gap: 8px !important;
+    gap: 8px;
   }
 
   .day {
-    height: 140px !important;
-    min-height: 140px !important;
-    max-height: 140px !important;
+    height: 135px;
+    min-height: 135px;
+    padding: 9px 4px;
   }
 
   .day .nm {
@@ -546,7 +375,7 @@ html, body {
   }
 
   .day .ic {
-    font-size: 1.6rem;
+    font-size: 1.65rem;
   }
 
   .day .t {
@@ -558,13 +387,12 @@ html, body {
   }
 
   .day.today {
-    height: 145px !important;
-    min-height: 145px !important;
-    max-height: 145px !important;
+    height: auto;
+    min-height: 135px;
   }
 
   .today .big {
-    font-size: 2.1rem;
+    font-size: 2.2rem;
   }
 
   .today .ic {
@@ -572,46 +400,17 @@ html, body {
   }
 
   .map {
-    height: 270px !important;
-    min-height: 270px !important;
-    max-height: 270px !important;
+    height: 260px;
+    min-height: 260px;
+    max-height: 260px;
   }
 
   .pill {
-    padding: 7px 9px;
-    font-size: .68rem;
-  }
-
-  .city b {
-    font-size: .82rem;
+    padding: 7px 8px;
+    font-size: .65rem;
   }
 
   .hour {
     flex-basis: 56px;
-  }
-}
-
-/* =====================================
-   9. TAŞMA KONTROLÜ
-   ===================================== */
-
-@media (max-width: 768px) {
-
-  .left,
-  .right,
-  .grid,
-  .days,
-  .hourly-wrap,
-  .chart-wrap {
-    max-width: 100%;
-    min-width: 0;
-  }
-
-  img {
-    max-width: 100%;
-  }
-
-  .results {
-    max-width: 100%;
   }
 }
