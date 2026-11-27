@@ -390,3 +390,242 @@ body.light .settings-row { background: rgba(0,0,0,0.03); }
  .user-btn { padding: 4px; }
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important; animation:none!important}}
+
+/* =====================================
+   MOBİL UYUMLULUK - RESPONSIVE TASARIM
+   ===================================== */
+
+@media (max-width: 768px) {
+
+  * {
+    max-width: 100%;
+  }
+
+  html, body {
+    width: 100%;
+    overflow-x: hidden;
+  }
+
+  .app {
+    width: 100%;
+    padding: 14px;
+  }
+
+  /* ÜST MENÜ */
+  .top {
+    display: grid;
+    grid-template-columns: 42px 42px 1fr 42px;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .top .loc {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-size: 0.9rem;
+  }
+
+  .top .search-wrap {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: 100%;
+    margin: 0;
+  }
+
+  .top .gps {
+    grid-column: 4;
+    grid-row: 1;
+  }
+
+  .top .user-btn {
+    grid-column: 1 / 4;
+    grid-row: 3;
+    margin: 0 !important;
+    width: fit-content;
+  }
+
+  .top .user-btn span {
+    display: inline;
+  }
+
+  .top .settings-btn {
+    grid-column: 4;
+    grid-row: 3;
+    margin: 0 !important;
+  }
+
+  /* ANA ALAN */
+  .grid {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    gap: 24px;
+  }
+
+  .left, .right {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .right {
+    position: static;
+  }
+
+  /* GÜNLÜK HAVA DURUMU */
+  .row-head {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+
+  .range button {
+    font-size: 0.95rem;
+  }
+
+  .seg {
+    width: 100%;
+  }
+
+  .seg button {
+    flex: 1;
+    padding: 10px 5px;
+    font-size: 0.75rem;
+  }
+
+  .days {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .day {
+    min-width: 0;
+    height: 190px;
+    padding: 14px 5px;
+    border-radius: 18px;
+  }
+
+  .day.today {
+    grid-column: 1 / -1;
+  }
+
+  .today .hd {
+    padding: 12px;
+  }
+
+  .today .bd {
+    padding: 14px 12px 0;
+  }
+
+  .today .info {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  /* SAATLİK TAHMİN */
+  .hourly-head {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .hourly {
+    gap: 8px;
+  }
+
+  .hour {
+    flex: 0 0 68px;
+    padding: 12px 4px;
+  }
+
+  /* TÜRKİYE HARİTASI */
+  .map-head {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .map {
+    min-height: 320px;
+    width: 100%;
+    border-radius: 18px;
+  }
+
+  .promo {
+    width: 145px;
+    left: 10px;
+    bottom: 10px;
+    padding: 10px;
+  }
+
+  .promo p {
+    font-size: 0.68rem;
+  }
+
+  .tag {
+    font-size: 0.65rem;
+    padding: 5px 8px;
+  }
+
+  /* ŞEHİR KARTLARI */
+  .city {
+    padding: 15px;
+    border-radius: 17px;
+  }
+
+  .city b {
+    font-size: 0.95rem;
+  }
+
+  .city .r i {
+    font-size: 1.8rem;
+  }
+
+  /* GRAFİK */
+  .chart {
+    width: 100%;
+    overflow: hidden;
+  }
+
+  /* TAM EKRAN HARİTA */
+  .map.fullscreen {
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+  }
+}
+
+/* KÜÇÜK TELEFONLAR */
+@media (max-width: 400px) {
+
+  .app {
+    padding: 10px;
+  }
+
+  .day {
+    height: 175px;
+    font-size: 0.85rem;
+  }
+
+  .day .t {
+    font-size: 1.25rem;
+  }
+
+  .today .big {
+    font-size: 2.4rem;
+  }
+
+  .today .ic {
+    font-size: 2.8rem;
+  }
+
+  .pill {
+    padding: 8px 10px;
+    font-size: 0.7rem;
+  }
+
+  .user-btn span {
+    font-size: 0.75rem;
+  }
+
+  .cities-head h3 {
+    font-size: 0.9rem;
+  }
+}
