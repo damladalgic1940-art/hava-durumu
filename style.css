@@ -1,6 +1,6 @@
 
 /* =====================================
-   1. GENEL BOYUT DÜZENLEMELERİ
+   1. GENEL BOYUTLAR
    ===================================== */
 
 * {
@@ -36,7 +36,7 @@ html, body {
 }
 
 /* =====================================
-   2. GÜNLÜK HAVA DURUMU KARTLARI
+   2. GÜNLÜK HAVA DURUMU
    ===================================== */
 
 .days {
@@ -57,7 +57,7 @@ html, body {
   flex-direction: row;
   justify-content: space-between;
   align-items: center;
-  font-size: 0.85rem;
+  font-size: .85rem;
 }
 
 .day .nm {
@@ -65,7 +65,7 @@ html, body {
   min-width: 75px;
   border: 0;
   padding: 0;
-  font-size: 0.85rem;
+  font-size: .85rem;
 }
 
 .day .ic {
@@ -77,7 +77,7 @@ html, body {
 }
 
 .day small {
-  font-size: 0.7rem;
+  font-size: .7rem;
   margin: 0;
 }
 
@@ -87,6 +87,7 @@ html, body {
   display: flex;
   flex-direction: column;
   padding: 0;
+  overflow: hidden;
 }
 
 .today .hd {
@@ -107,7 +108,7 @@ html, body {
 
 .today .info {
   padding: 10px 14px;
-  font-size: 0.7rem;
+  font-size: .7rem;
 }
 
 /* =====================================
@@ -131,13 +132,13 @@ html, body {
 }
 
 .city b {
-  font-size: 0.9rem;
+  font-size: .9rem;
   margin-bottom: 5px;
 }
 
 .city small,
 .city span {
-  font-size: 0.7rem;
+  font-size: .7rem;
 }
 
 .city .r i {
@@ -154,10 +155,13 @@ html, body {
 
 .hourly-wrap {
   margin: 8px 0 16px;
+  min-width: 0;
 }
 
 .hourly {
+  display: flex;
   gap: 7px;
+  max-width: 100%;
 }
 
 .hour {
@@ -171,10 +175,24 @@ html, body {
    ===================================== */
 
 .map {
+  position: relative;
   width: 100%;
   min-height: 260px;
   border-radius: 18px;
   margin-bottom: 16px;
+  overflow: hidden;
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.stage svg {
+  width: 100%;
+  height: 100%;
 }
 
 .promo {
@@ -195,9 +213,8 @@ html, body {
   height: 130px;
 }
 
-
 /* =====================================
-   7. MOBİL EKRAN DÜZENİ
+   7. MOBİL DÜZEN
    ===================================== */
 
 @media (max-width: 768px) {
@@ -210,7 +227,7 @@ html, body {
   .grid {
     display: flex;
     flex-direction: column;
-    gap: 18px;
+    gap: 20px;
     width: 100%;
   }
 
@@ -218,6 +235,7 @@ html, body {
   .right {
     width: 100%;
     min-width: 0;
+    max-width: 100%;
   }
 
   .right {
@@ -259,36 +277,43 @@ html, body {
     flex-shrink: 0;
   }
 
-  /* GÜN KARTLARI */
+  /* GÜNLER */
 
   .days {
     display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 9px;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
     width: 100%;
-    margin-bottom: 18px;
+    margin-bottom: 20px;
   }
 
   .day {
     width: 100%;
-    height: 145px !important;
-    min-height: 145px;
-    max-height: 145px;
-    padding: 10px 6px;
-    border-radius: 15px;
-    justify-content: space-around;
     min-width: 0;
+    height: 150px !important;
+    min-height: 150px !important;
+    max-height: 150px !important;
+    padding: 10px 5px;
+    border-radius: 15px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    align-items: center;
+    overflow: hidden;
   }
 
   .day .nm {
-    width: 80%;
+    width: 85%;
     min-width: 0;
+    text-align: center;
     font-size: .76rem;
     padding-bottom: 6px;
+    border-bottom: 1px solid var(--line);
   }
 
   .day .ic {
-    font-size: 1.8rem;
+    font-size: 1.9rem;
+    line-height: 1;
   }
 
   .day .t {
@@ -299,11 +324,19 @@ html, body {
     font-size: .65rem;
   }
 
+  /* BUGÜN KARTI */
+
   .day.today {
     grid-column: 1 / -1;
-    height: 145px !important;
-    min-height: 145px;
-    max-height: 145px;
+    width: 100%;
+    height: 150px !important;
+    min-height: 150px !important;
+    max-height: 150px !important;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    padding: 0;
   }
 
   .today .hd {
@@ -329,9 +362,10 @@ html, body {
     gap: 6px;
   }
 
-  /* GÜN SEÇİMİ */
+  /* GÜN BAŞLIĞI */
 
   .row-head {
+    display: flex;
     flex-direction: column;
     align-items: stretch;
     gap: 10px;
@@ -357,11 +391,12 @@ html, body {
     font-size: .7rem;
   }
 
-  /* SAATLİK KARTLAR */
+  /* SAATLİK */
 
   .hourly {
     overflow-x: auto;
     max-width: 100%;
+    padding-bottom: 6px;
   }
 
   .hour {
@@ -373,10 +408,10 @@ html, body {
 
   .map {
     position: relative;
-    width: 100%;
-    height: 280px;
-    min-height: 280px;
-    max-height: 280px;
+    width: 100% !important;
+    height: 290px !important;
+    min-height: 290px !important;
+    max-height: 290px !important;
     flex: none;
     border-radius: 16px;
     overflow: hidden;
@@ -410,7 +445,7 @@ html, body {
   }
 
   .promo {
-    display: none;
+    display: none !important;
   }
 
   .zoom {
@@ -420,8 +455,8 @@ html, body {
 
   .zoom button,
   .mbtn {
-    width: 30px;
-    height: 30px;
+    width: 32px;
+    height: 32px;
     font-size: 13px;
   }
 
@@ -444,11 +479,11 @@ html, body {
     height: 100dvh !important;
     min-height: 0 !important;
     max-height: none !important;
-    border-radius: 0;
+    border-radius: 0 !important;
     z-index: 1000;
   }
 
-  /* ŞEHİR KARTLARI */
+  /* ŞEHİRLER */
 
   .city {
     padding: 11px 12px;
@@ -456,6 +491,10 @@ html, body {
 
   .city .r i {
     font-size: 1.4rem;
+  }
+
+  .cities {
+    max-height: none;
   }
 
   /* GRAFİK */
@@ -493,14 +532,13 @@ html, body {
   }
 
   .days {
-    gap: 7px;
+    gap: 8px !important;
   }
 
   .day {
-    height: 135px !important;
-    min-height: 135px;
-    max-height: 135px;
-    padding: 8px 4px;
+    height: 140px !important;
+    min-height: 140px !important;
+    max-height: 140px !important;
   }
 
   .day .nm {
@@ -520,9 +558,9 @@ html, body {
   }
 
   .day.today {
-    height: 135px !important;
-    min-height: 135px;
-    max-height: 135px;
+    height: 145px !important;
+    min-height: 145px !important;
+    max-height: 145px !important;
   }
 
   .today .big {
@@ -531,6 +569,12 @@ html, body {
 
   .today .ic {
     font-size: 2.4rem;
+  }
+
+  .map {
+    height: 270px !important;
+    min-height: 270px !important;
+    max-height: 270px !important;
   }
 
   .pill {
