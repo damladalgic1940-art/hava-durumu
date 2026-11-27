@@ -381,7 +381,7 @@ function buildMap() {
   const NE = [[41.5,41.5],[43.5,41.1],[44.8,39.7],[44.4,37.2],[46,37.5],[46,43],[41.5,43]];
   const CY = [[32.3,35.1],[34.6,35.7],[34,35],[32.6,34.6]];
   $('#stage').innerHTML =
-    `<svg viewBox="0 0 100 100" preserveAspectRatio="none">${poly(W,'var(--land)')}${poly(SE,'var(--land)')}${poly(NE,'var(--land)')}${poly(CY,'var(--land)')}${poly(TR,'var(--land2)','var(--line)')}</svg>` +
+    `<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet">${poly(W,'var(--land)')}${poly(SE,'var(--land)')}${poly(NE,'var(--land)')}${poly(CY,'var(--land)')}${poly(TR,'var(--land2)','var(--line)')}</svg>` +
     `<span class="sea" style="left:${X(34)}%;top:${Y(42.7)}%">KARADENİZ</span>` +
     `<span class="sea" style="left:${X(31)}%;top:${Y(35.3)}%">AKDENİZ</span>` +
     `<span class="sea" style="left:${X(25.4)}%;top:${Y(38.6)}%">EGE</span><div id="markers"></div>`;
