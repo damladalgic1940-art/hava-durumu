@@ -479,3 +479,188 @@ html, body {
   }
 
 }
+/* =================================
+   MOBİL HARİTA DÜZENLEMESİ
+   ================================= */
+
+@media (max-width: 768px) {
+
+  .map {
+    position: relative;
+    width: 100%;
+    height: 300px;
+    min-height: 300px;
+    max-height: 300px;
+    border-radius: 18px;
+    overflow: hidden;
+    margin-bottom: 18px;
+  }
+
+  .stage {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .stage svg {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .mk {
+    min-width: 27px;
+    height: 27px;
+    font-size: 11px;
+    padding: 0 5px;
+  }
+
+  .mk em {
+    font-size: 10px;
+    padding: 3px 6px;
+  }
+
+  .promo {
+    display: none;
+  }
+
+  .zoom {
+    right: 9px;
+    gap: 7px;
+  }
+
+  .zoom button,
+  .mbtn {
+    width: 30px;
+    height: 30px;
+    font-size: 13px;
+  }
+
+  .tag {
+    top: 10px;
+    font-size: 10px;
+    padding: 5px 9px;
+  }
+
+  .sea {
+    font-size: 9px;
+  }
+
+  .map.fullscreen {
+    width: 100vw;
+    height: 100dvh;
+    max-height: none;
+    min-height: 0;
+    border-radius: 0;
+  }
+}
+/* =================================
+   MOBİL GÜNLÜK HAVA DURUMU
+   ================================= */
+
+@media (max-width: 768px) {
+
+  .days {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    width: 100%;
+    margin-bottom: 20px;
+  }
+
+  .day {
+    width: 100%;
+    min-width: 0;
+    height: 155px;
+    min-height: 155px;
+    max-height: 155px;
+    padding: 12px 6px;
+    border-radius: 16px;
+    font-size: 0.8rem;
+    gap: 5px;
+  }
+
+  .day .nm {
+    width: 80%;
+    padding-bottom: 6px;
+    font-size: 0.78rem;
+  }
+
+  .day .ic {
+    font-size: 2rem;
+  }
+
+  .day .t {
+    font-size: 1.25rem;
+  }
+
+  .day small {
+    font-size: 0.65rem;
+  }
+
+  .day.today {
+    grid-column: 1 / -1;
+    height: 145px;
+    min-height: 145px;
+    max-height: 145px;
+    border-radius: 16px;
+  }
+
+  .today .hd {
+    padding: 9px 13px;
+    font-size: 0.8rem;
+  }
+
+  .today .bd {
+    padding: 10px 14px 0;
+  }
+
+  .today .big {
+    font-size: 2.5rem;
+  }
+
+  .today .ic {
+    font-size: 2.8rem;
+  }
+
+  .today .info {
+    padding: 8px 13px;
+    font-size: 0.65rem;
+    gap: 6px;
+  }
+}
+
+/* KÜÇÜK TELEFONLAR */
+
+@media (max-width: 400px) {
+
+  .days {
+    gap: 8px;
+  }
+
+  .day {
+    height: 140px;
+    min-height: 140px;
+    max-height: 140px;
+  }
+
+  .day .ic {
+    font-size: 1.8rem;
+  }
+
+  .day .t {
+    font-size: 1.15rem;
+  }
+
+  .day.today {
+    height: 135px;
+    min-height: 135px;
+    max-height: 135px;
+  }
+
+  .today .big {
+    font-size: 2.2rem;
+  }
+}
