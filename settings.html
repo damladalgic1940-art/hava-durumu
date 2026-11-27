@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ayarlar - Hava Durumu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="auth-page">
+
+  <div class="bg-shape shape-1"></div>
+  <div class="bg-shape shape-2"></div>
+
+  <div class="auth-card glass" style="max-width: 520px; text-align: left;">
+    <a href="index.html" class="auth-close" aria-label="Kapat">✕</a>
+    
+    <div class="auth-header" style="text-align: left; margin-bottom: 24px;">
+      <h2>Ayarlar</h2>
+      <p class="auth-sub">Uygulamayı kendine göre özelleştir.</p>
+    </div>
+
+    <div class="settings-group">
+      <div class="settings-row">
+        <div>
+          <b>Tema Tercihi</b>
+          <span>Görünümü seçin.</span>
+        </div>
+        <div class="theme-toggle">
+          <button id="setLight" aria-label="Açık tema">☀</button>
+          <button id="setDark" aria-label="Koyu tema">🌙</button>
+        </div>
+      </div>
+
+      <div class="settings-row">
+        <div>
+          <b>Sıcaklık Birimi</b>
+          <span>Hava durumu sıcaklığı.</span>
+        </div>
+        <div class="seg" style="padding: 4px;">
+          <button id="setC" class="active" style="padding: 8px 16px;">°C</button>
+          <button id="setF" style="padding: 8px 16px;">°F</button>
+        </div>
+      </div>
+
+      <div class="settings-row">
+        <div>
+          <b>Rüzgar Birimi</b>
+          <span>Rüzgar hızı ölçümü.</span>
+        </div>
+        <div class="seg" style="padding: 4px;">
+          <button id="setKmh" class="active" style="padding: 8px 16px;">km/s</button>
+          <button id="setMph" style="padding: 8px 16px;">mph</button>
+        </div>
+      </div>
+
+      <div class="settings-row">
+        <div>
+          <b>Yağış Bildirimleri</b>
+          <span>Yağmur başlamadan önce uyar.</span>
+        </div>
+        <button class="btn-toggle active" id="setNotif">Açık</button>
+      </div>
+      
+      <div class="settings-row">
+        <div>
+          <b>Konum İzni</b>
+          <span>Otomatik konum kullanımı.</span>
+        </div>
+        <button class="btn-toggle" style="background:var(--line); color:var(--muted);" id="setLoc">Kapalı</button>
+      </div>
+    </div>
+
+    <div style="margin-top: 30px;">
+      <a href="index.html" class="auth-submit" style="text-align:center; text-decoration:none; display:block;">Geri Dön</a>
+    </div>
+  </div>
+
+<script>
+  // Tema İşlemleri
+  function applyTheme(light) {
+    document.body.classList.toggle('light', light);
+    localStorage.setItem('wx.theme', light ? 'light' : 'dark');
+    document.getElementById('setLight').classList.toggle('active', light);
+    document.getElementById('setDark').classList.toggle('active', !light);
+  }
+
+  const savedTheme = localStorage.getItem('wx.theme');
+  if (savedTheme === 'light') applyTheme(true);
+  else applyTheme(false);
+
+  document.getElementById('setLight').onclick = () => applyTheme(true);
+  document.getElementById('setDark').onclick = () => applyTheme(false);
+
+  // Sıcaklık Birimi
+  document.getElementById('setC').onclick = () => {
+    document.getElementById('setC').classList.add('active');
+    document.getElementById('setF').classList.remove('active');
+    localStorage.setItem('wx.unit', 'C');
+  };
+  document.getElementById('setF').onclick = () => {
+    document.getElementById('setF').classList.add('active');
+    document.getElementById('setC').classList.remove('active');
+    localStorage.setItem('wx.unit', 'F');
+  };
+
+  // Rüzgar Birimi
+  document.getElementById('setKmh').onclick = () => {
+    document.getElementById('setKmh').classList.add('active');
+    document.getElementById('setMph').classList.remove('active');
+  };
+  document.getElementById('setMph').onclick = () => {
+    document.getElementById('setMph').classList.add('active');
+    document.getElementById('setKmh').classList.remove('active');
+  };
+
+  // Toggle Butonları
+  document.getElementById('setNotif').onclick = function() {
+    this.classList.toggle('active');
+    if(this.classList.contains('active')){
+      this.textContent = 'Açık'; this.style.background = ''; this.style.color = '';
+    } else {
+      this.textContent = 'Kapalı'; this.style.background = 'var(--line)'; this.style.color = 'var(--muted)';
+    }
+  };
+  document.getElementById('setLoc').onclick = function() {
+    this.classList.toggle('active');
+    if(this.classList.contains('active')){
+      this.textContent = 'Açık'; this.style.background = ''; this.style.color = '';
+    } else {
+      this.textContent = 'Kapalı'; this.style.background = 'var(--line)'; this.style.color = 'var(--muted)';
+    }
+  };
+</script>
+</body>
+</html>
