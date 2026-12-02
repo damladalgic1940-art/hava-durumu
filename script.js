@@ -1,7 +1,7 @@
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
-/* ---------- 81 İl (koordinatlar) ---------- */
+/* ---------- 81 İl ---------- */
 const CITIES = [
   {n:'Adana',reg:'Akdeniz',lat:37.0,lon:35.32}, {n:'Adıyaman',reg:'Güneydoğu Anadolu',lat:37.76,lon:38.28},
   {n:'Afyonkarahisar',reg:'Ege',lat:38.76,lon:30.54}, {n:'Ağrı',reg:'Doğu Anadolu',lat:39.72,lon:43.05},
@@ -59,24 +59,31 @@ const wmoDesc = code => WMO[code]?.[1] || 'Bilinmiyor';
 
 const WX_URL = 'https://api.open-meteo.com/v1/forecast';
 const AQ_URL = 'https://air-quality-api.open-meteo.com/v1/air-quality';
-const WX_PARAMS = 'temperature_2m,weather_code,wind_speed_10m,relative_humidity_2m,pressure_msl,wind_direction_10m,is_day';
+const WX_PARAMS = 'temperature_2m,weather_code,wind_speed_10m,relative_humidity_2m,pressure_msl,wind_direction_10m,is_day,precipitation';
 
-/* ---------- API VERİ ÇEKME (Hata Toleranslı) ---------- */
-async function fetchVisibleCitiesWeather(cityList) {
-  if (!cityList.length) return;
-  for (const c of cityList) {
+/* ---------- API ---------- */
+function applyCurrent(c, cur) {
+  if (!c || !cur) return;
+  c.t = Math.round(cur.temperature_2m); c.code = cur.weather_code; c.isDay = cur.is_day === 1;
+  c.i = wmoIcon(c.code, c.isDay); c.d = wmoDesc(c.code); c.w = Math.round(cur.wind_speed_10m);
+  c.h = Math.round(cur.relative_humidity_2m); c.p = Math.round(cur.pressure_msl); c.wdir = cur.wind_direction_10m;
+  c.pr = cur.precipitation || 0;
+}
+
+/* Birden fazla şehri TEK istekte çeker (eskiden şehir başına 1 istek + bekleme vardı) */
+async function fetchCitiesBatch(list) {
+  list = (list || []).filter(Boolean);
+  for (let i = 0; i < list.length; i += 50) {
+    const chunk = list.slice(i, i + 50);
+    const url = `${WX_URL}?latitude=${chunk.map(c => c.lat).join(',')}&longitude=${chunk.map(c => c.lon).join(',')}` +
+      `&current=${WX_PARAMS}&timezone=Europe/Istanbul`;
     try {
-      const url = `${WX_URL}?latitude=${c.lat}&longitude=${c.lon}&current=${WX_PARAMS}&timezone=Europe/Istanbul`;
       const res = await fetch(url);
-      if (!res.ok) continue; 
+      if (!res.ok) continue;
       const data = await res.json();
-      if (!data.current) continue;
-      const cur = data.current;
-      c.t = Math.round(cur.temperature_2m); c.code = cur.weather_code; c.isDay = cur.is_day === 1;
-      c.i = wmoIcon(c.code, c.isDay); c.d = wmoDesc(c.code); c.w = Math.round(cur.wind_speed_10m);
-      c.h = Math.round(cur.relative_humidity_2m); c.p = Math.round(cur.pressure_msl); c.wdir = cur.wind_direction_10m;
-      await new Promise(r => setTimeout(r, 120));
-    } catch (e) { console.warn(c.n + " verisi alınamadı:", e); }
+      const arr = Array.isArray(data) ? data : [data];
+      arr.forEach((d, k) => applyCurrent(chunk[k], d.current));
+    } catch (e) { console.warn('Toplu veri alınamadı:', e); }
   }
 }
 
@@ -86,7 +93,7 @@ async function fetchDetailed(lat, lon) {
     `&hourly=temperature_2m,weather_code,precipitation_probability,is_day` +
     `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset,wind_speed_10m_max,wind_direction_10m_dominant` +
     `&timezone=Europe/Istanbul&forecast_days=7`;
-  const res = await fetch(url); 
+  const res = await fetch(url);
   if (!res.ok) throw new Error('Detaylı tahmin alınamadı');
   return await res.json();
 }
@@ -96,7 +103,6 @@ async function fetchDetailedAQI(lat, lon) {
   try { const res = await fetch(url); if (!res.ok) return null; return await res.json(); } catch { return null; }
 }
 
-// YENİ: İlçe aramasını ve yerel filtrelemeyi kaldır, sadece Türkiye için API araması yap
 async function searchLocations(query) {
   const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=10&language=tr&country_code=TR&format=json`;
   try { const res = await fetch(url); if (!res.ok) return []; const data = await res.json(); return data.results || []; } catch { return []; }
@@ -117,9 +123,11 @@ async function reverseGeocode(lat, lon) {
   return { name: nearest.n, admin1: nearest.reg, admin2: null, lat, lon };
 }
 
-/* ---------- YARDIMCI FONKSİYONLAR ---------- */
+/* ---------- YARDIMCI ---------- */
+/* Harita koordinatları: stage her zaman 2:1 oranında (bkz. style.css .stage).
+   Boylam 24–46 → %0–100 ; enlem 43.2–34.4 → %0–100 */
 const X = lon => (lon - 24) / 22 * 100;
-const Y = lat => (43 - lat) / 8 * 100;
+const Y = lat => (43.2 - lat) / 8.8 * 100;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const deg = t => (S.f ? Math.round(t * 9 / 5 + 32) : t) + '°';
 const tr = (d, o) => d.toLocaleDateString('tr-TR', o);
@@ -136,19 +144,28 @@ function findNearestCity(lat, lon) {
 }
 
 const LAYERS = ['Hava','Sıcaklık','Rüzgar','Yağış'];
-const S = { c: CITIES.find(x => x.n === 'İstanbul'), range: 'week', mode: 'forecast', f: false, z: 1, cx: 50, cy: 50, layer: 0, all: false, fx: null, aqi: null, loading: false, customLoc: null, lastFxUpdate: null, selDay: -1 };
-const BIG_CITIES = ['İstanbul','Ankara','İzmir','Antalya','Bursa','Trabzon','Konya','Erzurum','Diyarbakır','Gaziantep','Adana'];
+const S = {
+  c: CITIES.find(x => x.n === 'İstanbul'),
+  range: 'week', mode: 'forecast', f: false, z: 1, cx: 50, cy: 50,
+  layer: 0, all: false, fx: null, aqi: null, loading: false,
+  customLoc: null, lastFxUpdate: null, selDay: -1
+};
+const BIG_CITIES = ['İstanbul','Ankara','İzmir'];                       // haritada en başta görünenler
+const SIDE_CITIES = ['İstanbul','Ankara','İzmir','Bursa','Antalya','Adana','Konya','Gaziantep']; // sağ kolon
 
 /* ---------- FAVORİLER ---------- */
 let favEditMode = false;
 
 function getFavs() {
-  try { return JSON.parse(localStorage.getItem('wx.favorites')) || []; } catch { return []; }
+  try {
+    const raw = JSON.parse(localStorage.getItem('wx.favorites'));
+    // Listede olmayan / bozuk isimleri ayıkla (yoksa kutu boş görünürdü)
+    return Array.isArray(raw) ? [...new Set(raw)].filter(n => CITIES.some(c => c.n === n)) : [];
+  } catch { return []; }
 }
-
 function saveFavs(favs) {
   localStorage.setItem('wx.favorites', JSON.stringify(favs));
-  renderFavoritesUI(); 
+  renderFavoritesUI();
 }
 
 function renderFavoritesUI() {
@@ -156,21 +173,24 @@ function renderFavoritesUI() {
   const container = $('#favorites');
   if (!container) return;
 
+  if (favNames.length === 0) favEditMode = false;
   container.classList.toggle('edit-mode', favEditMode);
+  $('#editFavBtn').textContent = favEditMode ? 'Bitti' : 'Düzenle';
 
   if (favNames.length === 0) {
-    container.innerHTML = `<div class="fav-empty" id="emptyFavBtn">Henüz favori şehrin yok.</div>`;
-    $('#emptyFavBtn').onclick = () => {
-        const inp = $('#search');
-        inp.focus();
-        inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    container.innerHTML = `<div class="fav-empty" id="emptyFavBtn" role="button" tabindex="0">Henüz favori şehrin yok.</div>`;
+    const goSearch = () => {
+      const inp = $('#search');
+      inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      inp.focus({ preventScroll: true });
     };
+    $('#emptyFavBtn').onclick = goSearch;
+    $('#emptyFavBtn').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') goSearch(); };
     return;
   }
 
   container.innerHTML = favNames.map(name => {
     const c = CITIES.find(x => x.n === name);
-    if (!c) return '';
     return `
       <div class="city-wrap">
         <button class="city" data-n="${c.n}">
@@ -191,30 +211,31 @@ function renderFavoritesUI() {
 }
 
 $('#editFavBtn').onclick = function() {
+  if (getFavs().length === 0) { toast('Önce arama kutusundan favori ekle'); return; }
   favEditMode = !favEditMode;
-  this.textContent = favEditMode ? 'Bitti' : 'Düzenle';
   renderFavoritesUI();
 };
 
 document.addEventListener('click', e => {
   const removeBtn = e.target.closest('.fav-remove');
   if (removeBtn) {
-    e.stopPropagation(); 
+    e.stopPropagation();
     const cityName = removeBtn.dataset.remove;
-    let favs = getFavs();
-    favs = favs.filter(n => n !== cityName);
-    saveFavs(favs);
+    saveFavs(getFavs().filter(n => n !== cityName));
     toast(`${cityName} favorilerden çıkarıldı`);
   }
 });
 
-/* ---------- ANA HAVA DURUMU RENDER ---------- */
+/* ---------- RENDER ---------- */
 function checkUser() {
   const userStr = localStorage.getItem('wx.user');
   const nameText = document.getElementById('userNameText');
   if (userStr && nameText) {
-    const user = JSON.parse(userStr); nameText.textContent = `Hoş geldin, ${user.name}`;
-  } else if (nameText) { nameText.textContent = 'Giriş Yap / Kayıt Ol'; }
+    try { nameText.textContent = JSON.parse(userStr).name; }
+    catch { nameText.textContent = 'Giriş Yap / Kayıt Ol'; }
+  } else if (nameText) {
+    nameText.textContent = 'Giriş Yap / Kayıt Ol';
+  }
 }
 
 function showLoading() {
@@ -224,25 +245,27 @@ function showLoading() {
 }
 function hideLoading() { S.loading = false; }
 
-function findHourIdx(hourly, date, hour) { return hourly.time.indexOf(`${date}T${String(hour).padStart(2, '0')}:00`); }
+function findHourIdx(hourly, date, hour) {
+  return hourly.time.indexOf(`${date}T${String(hour).padStart(2, '0')}:00`);
+}
 
 function renderDays() {
   if (S.loading || !S.fx) return;
   const c = S.c, fx = S.fx;
-  const air = S.mode === 'air'; 
+  const air = S.mode === 'air';
   const daily = fx.daily;
 
   const small = (label, icon, i, hourT, aqiVal) => {
     const isSel = (S.selDay !== -1 && i === S.selDay) ? 'sel' : '';
-    if (air) { 
-      const [k, l] = aqCls(aqiVal); 
-      return `<div class="day ${isSel}" data-idx="${i}"><div class="nm">${label}</div><div class="ic">${icon}</div><div class="t aq ${k}">${aqiVal}</div><small>${l}</small></div>`; 
+    if (air) {
+      const [k, l] = aqCls(aqiVal);
+      return `<div class="day ${isSel}" data-idx="${i}"><div class="nm">${label}</div><div class="ic">${icon}</div><div class="t aq ${k}">${aqiVal}</div><small>${l}</small></div>`;
     }
     return `<div class="day ${isSel}" data-idx="${i}"><div class="nm">${label}</div><div class="ic">${icon}</div><div class="t">${deg(hourT)}</div></div>`;
   };
 
   const cards = [0, 1, 2, 3, 4, 5].map(i => {
-    const dayIdx = i + 1; 
+    const dayIdx = i + 1;
     if (dayIdx >= daily.time.length) return '';
     const label = tr(new Date(daily.time[dayIdx] + 'T00:00'), { weekday: 'short' });
     const icon = wmoIcon(daily.weather_code[dayIdx], true);
@@ -252,110 +275,115 @@ function renderDays() {
   }).join('');
 
   const cur = fx.current;
-  const todayIdx = 0;
-  const todayDaily = daily.time[todayIdx] ? {
-    max: Math.round(daily.temperature_2m_max[todayIdx]), min: Math.round(daily.temperature_2m_min[todayIdx]),
-    sunrise: daily.sunrise[todayIdx], sunset: daily.sunset[todayIdx], code: daily.weather_code[todayIdx],
-    wmax: Math.round(daily.wind_speed_10m_max[todayIdx]), wdir: daily.wind_direction_10m_dominant[todayIdx]
-  } : null;
-
   const bt = Math.round(cur.temperature_2m);
   const feels = Math.round(cur.apparent_temperature);
   const icon = wmoIcon(cur.weather_code, cur.is_day === 1);
   const desc = wmoDesc(cur.weather_code);
   const wind = Math.round(cur.wind_speed_10m);
   const wdir = cur.wind_direction_10m;
-  const press = Math.round(cur.pressure_msl); const hum = Math.round(cur.relative_humidity_2m);
-  const rise = todayDaily ? timeStr(todayDaily.sunrise) : '06:00'; const set = todayDaily ? timeStr(todayDaily.sunset) : '18:00';
+  const press = Math.round(cur.pressure_msl);
+  const hum = Math.round(cur.relative_humidity_2m);
+  const rise = daily.sunrise?.[0] ? timeStr(daily.sunrise[0]) : '06:00';
+  const set = daily.sunset?.[0] ? timeStr(daily.sunset[0]) : '18:00';
 
   $('#days').innerHTML =
     `<div class="day today"><div class="hd"><span>Bugün</span><span id="clock">${new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}</span></div>` +
     `<div class="bd"><div class="big">${deg(bt)}</div><div class="ic">${icon}</div></div>` +
     `<div class="info"><div>Hissedilen ${deg(feels)}<br>Rüzgar: ${windDir(wdir)}, ${wind} km/s<br>Basınç: ${press} hPa<br>Nem: %${hum}</div>` +
     `<div>Gün doğumu: ${rise}<br>Gün batımı: ${set}<br>${desc}</div></div></div>` + cards;
-    
-  $('#days').style.gridTemplateColumns = '1.7fr repeat(6,1fr)';
 }
 
 function avgAQIForDay(aqiData, dateStr) {
-  const vals = []; for (let h = 0; h < 24; h++) { const idx = aqiData.hourly.time.indexOf(`${dateStr}T${String(h).padStart(2, '0')}:00`); if (idx >= 0 && aqiData.hourly.european_aqi[idx] != null) vals.push(aqiData.hourly.european_aqi[idx]); }
+  const vals = [];
+  for (let h = 0; h < 24; h++) {
+    const idx = aqiData.hourly.time.indexOf(`${dateStr}T${String(h).padStart(2, '0')}:00`);
+    if (idx >= 0 && aqiData.hourly.european_aqi[idx] != null) vals.push(aqiData.hourly.european_aqi[idx]);
+  }
   return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 50;
 }
 
-function getAQIAtHour(aqiData, dateStr, hour) {
-  const idx = aqiData.hourly.time.indexOf(`${dateStr}T${String(hour).padStart(2, '0')}:00`);
-  if (idx >= 0 && aqiData.hourly.european_aqi[idx] != null) return aqiData.hourly.european_aqi[idx];
-  return aqiData.current?.european_aqi || 50;
-}
-
+/* Saatlik liste: tarih hesabı yerine API'nin kendi saat dizisi kullanılıyor.
+   (Eski kod toISOString() ile UTC'ye çevirdiği için Türkiye'de gece 00:00–03:00 arası yanlış gün/saat getirebiliyordu.) */
 function renderHourly() {
   if (S.loading || !S.fx?.hourly) return;
-  const h = S.fx.hourly; 
-  const now = new Date();
-  const currentHour = now.getHours();
-  
-  let dateStr = now.toISOString().slice(0,10);
-  let subText = 'Bugün';
-  let startHour = currentHour;
-  
-  if (S.selDay !== -1) {
-    const dayIdx = S.selDay + 1; 
-    if (S.fx.daily.time[dayIdx]) {
-      dateStr = S.fx.daily.time[dayIdx];
-      subText = tr(new Date(dateStr + 'T00:00'), { weekday: 'long' });
-      startHour = 0;
+  const h = S.fx.hourly;
+  const air = S.mode === 'air';
+  const aqiData = S.aqi?.hourly;
+  const isToday = S.selDay === -1;
+
+  let startKey, subText = 'Bugün';
+  if (isToday) {
+    startKey = S.fx.current.time.slice(0, 13) + ':00';
+  } else {
+    const d = S.fx.daily.time[S.selDay + 1];
+    startKey = d + 'T00:00';
+    subText = tr(new Date(d + 'T00:00'), { weekday: 'long' });
+  }
+
+  const start = h.time.indexOf(startKey);
+  const items = [];
+
+  if (start >= 0) {
+    for (let k = 0; k < 24 && start + k < h.time.length; k++) {
+      const idx = start + k;
+      const key = h.time[idx];
+      const first = k === 0 && isToday;
+      const label = first ? 'Şimdi' : key.slice(11, 16);
+      let icon, val, subVal;
+
+      if (air) {
+        if (!aqiData) continue;
+        const aqiIdx = aqiData.time.indexOf(key);
+        const aqiVal = aqiIdx >= 0 ? aqiData.european_aqi[aqiIdx] : null;
+        if (aqiVal == null) continue;
+        const [cls, l] = aqCls(aqiVal);
+        icon = '🍃';
+        val = `<span class="aq ${cls}">${Math.round(aqiVal)}</span>`;
+        subVal = `<span class="aq ${cls}" style="font-size:0.55rem">${l}</span>`;
+      } else {
+        icon = wmoIcon(h.weather_code[idx], h.is_day[idx] === 1);
+        val = deg(Math.round(h.temperature_2m[idx]));
+        const pop = h.precipitation_probability?.[idx];
+        subVal = pop != null ? `%${Math.round(pop)}` : '';
+      }
+
+      items.push(`
+        <div class="hour ${first ? 'now' : ''}">
+          <span class="h-time">${label}</span>
+          <span class="h-ic">${icon}</span>
+          <span class="h-t" style="font-size:${air ? '0.9rem' : '1rem'}">${val}</span>
+          <span class="h-pop">${subVal}</span>
+        </div>`);
     }
   }
 
-  const items = [];
-  
-  for (let i = 0; i < 24; i++) {
-    const checkHour = (startHour + i) % 24;
-    const idx = findHourIdx(h, dateStr, checkHour);
-    if (idx < 0) continue;
-    const temp = Math.round(h.temperature_2m[idx]); 
-    const code = h.weather_code[idx];
-    const isDay = h.is_day[idx] === 1; 
-    const pop = h.precipitation_probability?.[idx];
-    
-    items.push(`
-      <div class="hour ${i === 0 && S.selDay === -1 ? 'now' : ''}">
-        <span class="h-time">${i === 0 && S.selDay === -1 ? 'Şimdi' : String(checkHour).padStart(2, '0') + ':00'}</span>
-        <span class="h-ic">${wmoIcon(code, isDay)}</span>
-        <span class="h-t">${deg(temp)}</span>
-        <span class="h-pop">${pop != null ? '%' + Math.round(pop) : ''}</span>
-      </div>`);
-  }
-  
   $('#hourly').innerHTML = items.join('') || '<div class="hour">Veri yok</div>';
-  $('#hourlySub').textContent = `${subText} · ${S.c.n} · ${S.c.d || ''}`;
+  $('#hourly').scrollLeft = 0;
+  $('#hourlySub').textContent = air ? `Hava Kalitesi · ${subText} · ${S.c.n}` : `${subText} · ${S.c.n} · ${S.c.d || ''}`;
 }
 
 function renderChart() {
-  if (S.loading || !S.fx || S.mode !== 'air') return;
-  const fx = S.fx, hourly = fx.hourly; 
-  
-  let dateStr = new Date().toISOString().slice(0,10);
+  if (S.loading || !S.fx) return;
+  const fx = S.fx, hourly = fx.hourly;
+
+  let dateStr = fx.daily.time[0];
   let chartTitle = 'Bugün Yağış İhtimali';
-  
-  if (S.selDay !== -1) {
-    const dayIdx = S.selDay + 1;
-    if (fx.daily.time[dayIdx]) {
-      dateStr = fx.daily.time[dayIdx];
-      const dayName = tr(new Date(dateStr + 'T00:00'), { weekday: 'long' });
-      chartTitle = `${dayName} Yağış İhtimali`;
-    }
+
+  if (S.selDay !== -1 && fx.daily.time[S.selDay + 1]) {
+    dateStr = fx.daily.time[S.selDay + 1];
+    const dayName = tr(new Date(dateStr + 'T00:00'), { weekday: 'long' });
+    chartTitle = `${dayName} Yağış İhtimali`;
   }
-  
+
   $('#chartTitle').textContent = chartTitle;
 
   const bars = [];
-  for (let i = 6; i < 12; i++) { 
+  for (let i = 6; i < 12; i++) {
     const idx = findHourIdx(hourly, dateStr, i);
     const prob = idx >= 0 ? clamp(hourly.precipitation_probability[idx] ?? 0, 0, 100) : 0;
     bars.push({ label: String(i).padStart(2, '0') + ':00', value: prob });
   }
-  
+
   $('#chart').innerHTML =
     `<div class="lines"><i style="top:0"></i><i style="top:50%"></i><i style="top:100%"></i></div>` +
     `<span class="y" style="top:0">Yoğun</span><span class="y" style="top:50%">Orta</span><span class="y" style="top:100%">Hafif</span>` +
@@ -364,7 +392,7 @@ function renderChart() {
 }
 
 function renderCities() {
-  const bigList = CITIES.filter(c => BIG_CITIES.includes(c.n)); const list = bigList.filter(x => x.n !== S.c.n);
+  const list = SIDE_CITIES.filter(n => n !== S.c.n).map(n => CITIES.find(c => c.n === n));
   const show = S.all ? list : list.slice(0, 3);
   $('#cities').innerHTML = show.map(x =>
     `<button class="city" data-n="${x.n}"><div><small>${x.reg}</small><b>${x.n}</b><span>${x.d || '...'}</span></div>` +
@@ -380,8 +408,10 @@ function buildMap() {
   const SE = [[36,36.2],[36.2,36.6],[38,36.8],[42,37.1],[44.4,37.2],[46,37.5],[46,35],[36,35]];
   const NE = [[41.5,41.5],[43.5,41.1],[44.8,39.7],[44.4,37.2],[46,37.5],[46,43],[41.5,43]];
   const CY = [[32.3,35.1],[34.6,35.7],[34,35],[32.6,34.6]];
+  /* preserveAspectRatio="none": SVG, stage'i tam doldurur; stage zaten 2:1 olduğu için bozulma olmaz
+     ve işaretçilerle (yüzde konumlu) birebir hizalanır. */
   $('#stage').innerHTML =
-    `<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet">${poly(W,'var(--land)')}${poly(SE,'var(--land)')}${poly(NE,'var(--land)')}${poly(CY,'var(--land)')}${poly(TR,'var(--land2)','var(--line)')}</svg>` +
+    `<svg viewBox="0 0 100 100" preserveAspectRatio="none">${poly(W,'var(--land)')}${poly(SE,'var(--land)')}${poly(NE,'var(--land)')}${poly(CY,'var(--land)')}${poly(TR,'var(--land2)','var(--line)')}</svg>` +
     `<span class="sea" style="left:${X(34)}%;top:${Y(42.7)}%">KARADENİZ</span>` +
     `<span class="sea" style="left:${X(31)}%;top:${Y(35.3)}%">AKDENİZ</span>` +
     `<span class="sea" style="left:${X(25.4)}%;top:${Y(38.6)}%">EGE</span><div id="markers"></div>`;
@@ -391,51 +421,100 @@ function buildMap() {
 function renderMarkers() {
   const showAll = S.z >= 2;
   const listToShow = showAll ? CITIES : CITIES.filter(c => BIG_CITIES.includes(c.n));
-  const val = c => { if (S.layer === 0) return c.i || '⏳'; if (S.layer === 1) return c.t != null ? deg(c.t) : '--'; if (S.layer === 2) return (c.w || 0) + ' km/s'; if (S.layer === 3) return '%' + (c.rain || 0); };
+  const val = c => {
+    if (S.layer === 0) return c.i || '⏳';
+    if (S.layer === 1) return c.t != null ? deg(c.t) : '--';
+    if (S.layer === 2) return c.w != null ? c.w + ' km/s' : '--';
+    if (S.layer === 3) return c.pr != null ? c.pr.toFixed(1) + ' mm' : '--';
+  };
   let html = listToShow.map(c => `<div class="mk ${c.n === S.c.n ? 'sel' : ''}" data-n="${c.n}" title="${c.n}" style="left:${X(c.lon)}%;top:${Y(c.lat)}%">${c.n === S.c.n ? `<em>${c.n}</em>` : ''}${val(c)}</div>`).join('');
-  if (S.customLoc) { html += `<div class="mk sel" data-custom="1" title="${S.customLoc.n}" style="left:${X(S.customLoc.lon)}%;top:${Y(S.customLoc.lat)}%"><em>${S.customLoc.n}</em>${S.customLoc.i || '📍'}</div>`; }
+  if (S.customLoc) {
+    html += `<div class="mk sel" data-custom="1" title="${S.customLoc.n}" style="left:${X(S.customLoc.lon)}%;top:${Y(S.customLoc.lat)}%"><em>${S.customLoc.n}</em>${S.customLoc.i || '📍'}</div>`;
+  }
   $('#markers').innerHTML = html;
 }
 
+/* Yakınlaştırınca 81 ilin verisini bir kereliğine tek istekte çek (yoksa ikonlar ⏳ kalıyordu) */
+let allLoaded = false;
+async function ensureAllWeather() {
+  if (allLoaded) return;
+  allLoaded = true;
+  await fetchCitiesBatch(CITIES.filter(c => c.t == null));
+  renderMarkers(); renderCities(); renderFavoritesUI();
+}
+
 function view() {
-  const z = S.z; const tx = clamp(50 - S.cx * z, 100 - 100 * z, 0); const ty = clamp(50 - S.cy * z, 100 - 100 * z, 0);
-  const st = $('#stage'); st.style.setProperty('--z', z); st.style.transform = `translate(${tx}%, ${ty}%) scale(${z})`;
-  renderMarkers(); 
+  const z = S.z;
+  const tx = clamp(50 - S.cx * z, 100 - 100 * z, 0);
+  const ty = clamp(50 - S.cy * z, 100 - 100 * z, 0);
+  const st = $('#stage');
+  st.style.setProperty('--z', z);
+  st.style.transform = `translate(${tx}%, ${ty}%) scale(${z})`;
+  renderMarkers();
+  if (z >= 2) ensureAllWeather();
 }
 
 async function refreshSelectedWeather() {
-  const now = Date.now(); if (S.lastFxUpdate && (now - S.lastFxUpdate) < 300000) return;
+  const now = Date.now();
+  if (S.lastFxUpdate && (now - S.lastFxUpdate) < 300000) return;
   try {
-    S.fx = await fetchDetailed(S.c.lat, S.c.lon); 
-    const cur = S.fx.current;
-    S.c.t = Math.round(cur.temperature_2m); S.c.code = cur.weather_code; S.c.isDay = cur.is_day === 1;
-    S.c.i = wmoIcon(S.c.code, S.c.isDay); S.c.d = wmoDesc(S.c.code); S.c.w = Math.round(cur.wind_speed_10m); S.c.wdir = cur.wind_direction_10m;
-    S.lastFxUpdate = now; if (S.mode === 'air' && !S.aqi) S.aqi = await fetchDetailedAQI(S.c.lat, S.c.lon);
-  } catch { }
+    S.fx = await fetchDetailed(S.c.lat, S.c.lon);
+    applyCurrent(S.c, S.fx.current);
+    S.lastFxUpdate = now;
+    if (S.mode === 'air' && !S.aqi) S.aqi = await fetchDetailedAQI(S.c.lat, S.c.lon);
+  } catch {}
 }
 
 async function buildNotifications() {
-  await refreshSelectedWeather(); const notes = []; const c = S.c; const fx = S.fx; const nowD = new Date(); const today = nowD.toISOString().slice(0, 10); const hourNow = nowD.getHours();
+  await refreshSelectedWeather();
+  const notes = [];
+  const c = S.c, fx = S.fx;
+  const nowD = new Date();
+
   let maxProb = 0, maxProbHour = null;
-  if (fx?.hourly) { for (let i = 1; i <= 6; i++) { const h = (hourNow + i) % 24; const dateStr = h < hourNow ? new Date(Date.now() + 864e5).toISOString().slice(0, 10) : today; const idx = fx.hourly.time.indexOf(`${dateStr}T${String(h).padStart(2, '0')}:00`); if (idx >= 0 && fx.hourly.precipitation_probability[idx] != null) { const p = fx.hourly.precipitation_probability[idx]; if (p > maxProb) { maxProb = p; maxProbHour = h; } } } }
-  if (maxProb >= 60 && maxProbHour != null) { notes.push(`🌧️ ${String(maxProbHour).padStart(2, '0')}:00 civarında yağış ihtimali %${maxProb}`); }
-  if (c.code >= 95) notes.push(`⛈️ ${c.n}'da şu an gök gürültülü fırtına var`); else if (c.code >= 71 && c.code <= 77) notes.push(`❄️ ${c.n}'da şu an kar yağıyor (${wmoDesc(c.code)})`); else if (c.code >= 65 && c.code <= 67) notes.push(`🌧️ ${c.n}'da şiddetli yağış var (${wmoDesc(c.code)})`);
-  if (fx?.daily?.temperature_2m_max?.length >= 2) { const diff = Math.round(fx.daily.temperature_2m_max[1] - fx.daily.temperature_2m_max[0]); if (Math.abs(diff) >= 5) notes.push(`🌡️ Yarın sıcaklık ${Math.abs(diff)}°C ${diff > 0 ? 'yükselecek' : 'düşecek'}`); }
-  if ((c.w || 0) >= 30) notes.push(`🌬️ ${c.n}'da rüzgar ${c.w} km/s (${windDir(c.wdir || 0)})`); if (fx?.daily?.wind_speed_10m_max?.[0] >= 40) notes.push(`💨 Bugün maksimum rüzgar ${Math.round(fx.daily.wind_speed_10m_max[0])} km/s`); if (S.aqi?.current?.european_aqi > 40) notes.push(`😷 Hava kalitesi düşük (AQI: ${Math.round(S.aqi.current.european_aqi)})`);
+  if (fx?.hourly && fx.current?.time) {
+    const cur = fx.hourly.time.indexOf(fx.current.time.slice(0, 13) + ':00');
+    if (cur >= 0) {
+      for (let i = 1; i <= 6; i++) {
+        const p = fx.hourly.precipitation_probability[cur + i];
+        if (p != null && p > maxProb) { maxProb = p; maxProbHour = fx.hourly.time[cur + i].slice(11, 13); }
+      }
+    }
+  }
+  if (maxProb >= 60 && maxProbHour != null) notes.push(`🌧️ ${maxProbHour}:00 civarında yağış ihtimali %${maxProb}`);
+  if (c.code >= 95) notes.push(`⛈️ ${c.n}'da şu an gök gürültülü fırtına var`);
+  else if (c.code >= 71 && c.code <= 77) notes.push(`❄️ ${c.n}'da şu an kar yağıyor (${wmoDesc(c.code)})`);
+  else if (c.code >= 65 && c.code <= 67) notes.push(`🌧️ ${c.n}'da şiddetli yağış var (${wmoDesc(c.code)})`);
+  if (fx?.daily?.temperature_2m_max?.length >= 2) {
+    const diff = Math.round(fx.daily.temperature_2m_max[1] - fx.daily.temperature_2m_max[0]);
+    if (Math.abs(diff) >= 5) notes.push(`🌡️ Yarın sıcaklık ${Math.abs(diff)}°C ${diff > 0 ? 'yükselecek' : 'düşecek'}`);
+  }
+  if ((c.w || 0) >= 30) notes.push(`🌬️ ${c.n}'da rüzgar ${c.w} km/s (${windDir(c.wdir || 0)})`);
+  if (fx?.daily?.wind_speed_10m_max?.[0] >= 40) notes.push(`💨 Bugün maksimum rüzgar ${Math.round(fx.daily.wind_speed_10m_max[0])} km/s`);
+  if (S.aqi?.current?.european_aqi > 40) notes.push(`😷 Hava kalitesi düşük (AQI: ${Math.round(S.aqi.current.european_aqi)})`);
   if (notes.length === 0) notes.push(`✅ ${c.n}'da önemli bir hava olayı yok (${c.d || 'sakin'})`);
-  const times = ['az önce', 'güncel', 'bugün']; const time = nowD.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
-  return `<div class="n" style="font-size:.7rem;color:var(--muted);padding-bottom:6px;border-bottom:1px solid var(--line);margin-bottom:4px">Son güncelleme: ${time}</div>` + notes.map((n, i) => `<div class="n">${n}<small>${times[i] || 'güncel'}</small></div>`).join('');
+
+  const time = nowD.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+  return `<div class="n" style="font-size:.7rem;color:var(--muted);padding-bottom:6px;border-bottom:1px solid var(--line);margin-bottom:4px">Son güncelleme: ${time}</div>` +
+    notes.map(n => `<div class="n">${n}<small>güncel</small></div>`).join('');
 }
 
 async function selectCity(c) {
   S.c = c; S.customLoc = null; S.all = false; S.aqi = null; S.lastFxUpdate = null; S.selDay = -1;
-  $('#locName').textContent = c.n; $('#gpsBtn').classList.remove('active');
-  showLoading(); renderCities(); renderMarkers(); S.cx = X(c.lon); S.cy = Y(c.lat); if (S.z > 1) view();
+  $('#locName').textContent = c.n;
+  $('#gpsBtn').classList.remove('active');
+  showLoading(); renderCities(); renderMarkers();
+  S.cx = X(c.lon); S.cy = Y(c.lat); if (S.z > 1) view();
   try {
-    S.fx = await fetchDetailed(c.lat, c.lon); S.lastFxUpdate = Date.now();
+    S.fx = await fetchDetailed(c.lat, c.lon);
+    S.lastFxUpdate = Date.now();
     if (S.mode === 'air') S.aqi = await fetchDetailedAQI(c.lat, c.lon);
-    hideLoading(); renderDays(); if (S.mode === 'air') renderChart(); renderHourly(); renderMarkers();
-  } catch (e) { hideLoading(); toast('Veri alınamadı, tekrar deneyin'); }
+    hideLoading(); renderDays();
+    if (S.mode === 'air') renderChart();
+    renderHourly(); renderMarkers();
+  } catch (e) {
+    hideLoading(); toast('Veri alınamadı, tekrar deneyin');
+  }
 }
 
 async function selectCustomLocation(loc) {
@@ -444,56 +523,84 @@ async function selectCustomLocation(loc) {
   S.c = c; S.customLoc = c; S.all = false; S.aqi = null; S.lastFxUpdate = null; S.selDay = -1;
   $('#locName').textContent = loc.name + (loc.admin2 ? ` (${loc.admin2})` : '');
   $('#gpsBtn').classList.toggle('active', !!loc.gps);
-  showLoading(); renderMarkers(); S.cx = X(c.lon); S.cy = Y(c.lat); if (S.z > 1) view();
+  showLoading(); renderMarkers();
+  S.cx = X(c.lon); S.cy = Y(c.lat); if (S.z > 1) view();
   try {
-    S.fx = await fetchDetailed(c.lat, c.lon); S.lastFxUpdate = Date.now();
-    const cur = S.fx.current; c.t = Math.round(cur.temperature_2m); c.code = cur.weather_code; c.isDay = cur.is_day === 1;
-    c.i = wmoIcon(c.code, c.isDay); c.d = wmoDesc(c.code); c.w = Math.round(cur.wind_speed_10m);
-    c.h = Math.round(cur.relative_humidity_2m); c.p = Math.round(cur.pressure_msl); c.wdir = cur.wind_direction_10m;
+    S.fx = await fetchDetailed(c.lat, c.lon);
+    S.lastFxUpdate = Date.now();
+    applyCurrent(c, S.fx.current);
     if (S.mode === 'air') S.aqi = await fetchDetailedAQI(c.lat, c.lon);
-    hideLoading(); renderDays(); if (S.mode === 'air') renderChart(); renderHourly(); renderCities(); renderMarkers();
+    hideLoading(); renderDays();
+    if (S.mode === 'air') renderChart();
+    renderHourly(); renderCities(); renderMarkers();
     toast(`${loc.name} için hava durumu yüklendi`);
-  } catch (e) { hideLoading(); toast('Veri alınamadı, tekrar deneyin'); }
+  } catch (e) {
+    hideLoading(); toast('Veri alınamadı, tekrar deneyin');
+  }
 }
 
-$('#gpsBtn').onclick = async () => {
-  if (!navigator.geolocation) { toast('Tarayıcınız konum desteklemiyor'); return; }
-  const btn = $('#gpsBtn'); btn.classList.add('loading'); btn.innerHTML = '<span class="spin"></span>';
+/* Konumumu bul. silent=true: sayfa açılışında ayardan otomatik çağrılır (hata olursa sessiz kalır) */
+function locateMe(silent) {
+  if (!navigator.geolocation) { if (!silent) toast('Tarayıcınız konum desteklemiyor'); return; }
+  const btn = $('#gpsBtn');
+  btn.classList.add('loading');
+  btn.innerHTML = '<span class="spin"></span>';
+  const done = () => { btn.classList.remove('loading'); btn.textContent = '📍'; };
   navigator.geolocation.getCurrentPosition(async pos => {
     const { latitude: lat, longitude: lon } = pos.coords;
     try {
-      const loc = await reverseGeocode(lat, lon); loc.gps = true; loc.lat = lat; loc.lon = lon;
-      btn.classList.remove('loading'); btn.textContent = '📍'; await selectCustomLocation(loc);
-    } catch { btn.classList.remove('loading'); btn.textContent = '📍'; toast('Konum bulunamadı'); }
+      const loc = await reverseGeocode(lat, lon);
+      loc.gps = true; loc.lat = lat; loc.lon = lon;
+      done();
+      await selectCustomLocation(loc);
+    } catch {
+      done();
+      if (!silent) toast('Konum bulunamadı');
+    }
   }, err => {
-    btn.classList.remove('loading'); btn.textContent = '📍';
-    const msgs = { 1: 'Konum izni reddedildi', 2: 'Konum bulunamadı', 3: 'Zaman aşımı' };
-    toast(msgs[err.code] || 'Konum hatası');
+    done();
+    if (err.code === 1) {
+      // İzin reddedildi: ayarı kapat ki her açılışta tekrar denemesin
+      localStorage.setItem('wx.loc', 'off');
+      toast('Konum izni reddedildi. Tarayıcı ayarlarından izin verebilirsin');
+    } else if (!silent) {
+      toast(err.code === 3 ? 'Konum zaman aşımına uğradı' : 'Konum bulunamadı');
+    }
   }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
-};
+}
+$('#gpsBtn').onclick = () => locateMe(false);
 
 function pop(btn, html) {
-  const p = $('#pop'); if (!p.hidden && p.dataset.for === btn.id) { p.hidden = true; return; }
+  const p = $('#pop');
+  if (!p.hidden && p.dataset.for === btn.id) { p.hidden = true; return; }
   p.innerHTML = html; p.hidden = false; p.dataset.for = btn.id;
-  const r = btn.getBoundingClientRect(); p.style.top = r.bottom + 8 + 'px'; p.style.left = clamp(r.left, 8, innerWidth - p.offsetWidth - 8) + 'px';
+  const r = btn.getBoundingClientRect();
+  p.style.top = r.bottom + 8 + 'px';
+  p.style.left = clamp(r.left, 8, innerWidth - p.offsetWidth - 8) + 'px';
 }
 
 $('#menuBtn').onclick = e => pop(e.currentTarget, `<button data-a="top">🌤️ Tahmin</button><button data-a="map">🗺️ Harita</button><button data-a="cities">🏙️ Şehirler</button><button data-a="gps">📍 Konumumu kullan</button>`);
 
 $('#bellBtn').onclick = async e => {
-  $('#bellDot').classList.add('off'); const p = $('#pop');
+  $('#bellDot').classList.add('off');
+  const p = $('#pop');
   if (!p.hidden && p.dataset.for === 'bellBtn') { p.hidden = true; return; }
   p.innerHTML = '<div class="n" style="padding:10px 14px;font-size:.85rem;color:var(--muted)">Yükleniyor...</div>';
   p.hidden = false; p.dataset.for = 'bellBtn';
-  const r = e.currentTarget.getBoundingClientRect(); p.style.top = r.bottom + 8 + 'px'; p.style.left = clamp(r.left, 8, innerWidth - p.offsetWidth - 8) + 'px';
+  const r = e.currentTarget.getBoundingClientRect();
+  p.style.top = r.bottom + 8 + 'px';
+  p.style.left = clamp(r.left, 8, innerWidth - p.offsetWidth - 8) + 'px';
   try {
     const html = await buildNotifications();
     if (p.dataset.for === 'bellBtn' && !p.hidden) p.innerHTML = html;
-  } catch { if (p.dataset.for === 'bellBtn' && !p.hidden) p.innerHTML = '<div class="n" style="padding:10px 14px;font-size:.85rem;color:var(--muted)">Bildirimler yüklenemedi</div>'; }
+  } catch {
+    if (p.dataset.for === 'bellBtn' && !p.hidden) p.innerHTML = '<div class="n" style="padding:10px 14px;font-size:.85rem;color:var(--muted)">Bildirimler yüklenemedi</div>';
+  }
 };
 
 $('#pop').onclick = e => {
-  const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return;
+  const a = e.target.closest('[data-a]')?.dataset.a;
+  if (!a) return;
   $('#pop').hidden = true;
   if (a === 'top') window.scrollTo({ top: 0, behavior: 'smooth' });
   if (a === 'map' || a === 'cities') $(a === 'map' ? '#map' : '#cities').scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -505,38 +612,52 @@ document.addEventListener('click', e => {
 });
 
 $('#days').onclick = e => {
+  const todayCard = e.target.closest('.day.today');
+  if (todayCard) {
+    if (S.selDay !== -1) {
+      S.selDay = -1;
+      renderDays(); renderHourly();
+      if (S.mode === 'air') renderChart();
+    }
+    return;
+  }
   const dayCard = e.target.closest('.day:not(.today)');
-  if (dayCard) {
+  if (dayCard && dayCard.dataset.idx != null) {
     const clickedIdx = parseInt(dayCard.dataset.idx, 10);
-    if (S.selDay === clickedIdx) { S.selDay = -1; } else { S.selDay = clickedIdx; }
-    renderDays();
-    renderHourly();
+    S.selDay = (S.selDay === clickedIdx) ? -1 : clickedIdx;
+    renderDays(); renderHourly();
     if (S.mode === 'air') renderChart();
   }
 };
 
 $$('.seg button').forEach(b => b.onclick = async () => {
-  S.mode = b.dataset.m; $$('.seg button').forEach(x => x.classList.toggle('active', x === b));
+  S.mode = b.dataset.m;
+  $$('.seg button').forEach(x => x.classList.toggle('active', x === b));
+
   if (S.mode === 'air') {
     $('#chartWrap').hidden = false;
     if (!S.aqi) {
       showLoading();
-      try {
-        S.aqi = await fetchDetailedAQI(S.c.lat, S.c.lon);
-      } catch { toast('Hava kalitesi verisi alınamadı'); }
-      hideLoading(); renderMarkers();
+      try { S.aqi = await fetchDetailedAQI(S.c.lat, S.c.lon); }
+      catch { toast('Hava kalitesi verisi alınamadı'); }
+      hideLoading();
+      renderMarkers();
     }
     renderChart();
   } else {
     $('#chartWrap').hidden = true;
   }
+
   renderDays();
+  renderHourly();
 });
 
 document.addEventListener('click', e => {
-  const el = e.target.closest('.city,.mk'); if (!el) return;
+  const el = e.target.closest('.city,.mk');
+  if (!el) return;
   if (el.dataset.custom) return;
-  const c = CITIES.find(x => x.n === el.dataset.n); if (c) selectCity(c);
+  const c = CITIES.find(x => x.n === el.dataset.n);
+  if (c) selectCity(c);
 });
 $('#showAll').onclick = () => { S.all = !S.all; renderCities(); };
 
@@ -553,22 +674,47 @@ function toggleFullscreenMap() {
   const map = $('#map');
   isFullscreen = !isFullscreen;
   map.classList.toggle('fullscreen', isFullscreen);
-  if (isFullscreen) { $('#wideBtn').textContent = 'Küçült ✦'; setTimeout(() => { buildMap(); view(); }, 100); } 
-  else { $('#wideBtn').textContent = 'Geniş görünüm ✦'; setTimeout(() => { buildMap(); view(); }, 100); }
+  document.body.style.overflow = isFullscreen ? 'hidden' : '';
+  $('#wideBtn').textContent = isFullscreen ? 'Küçült ✦' : 'Geniş görünüm ✦';
+  // Dikey telefonda tam ekran harita ince bir şerit kalır; biraz yakınlaştır
+  if (isFullscreen && innerHeight > innerWidth && S.z < 2.5) {
+    S.z = 2.5; S.cx = X(S.c.lon); S.cy = Y(S.c.lat);
+  }
+  view();
 }
 $('#wideBtn').onclick = toggleFullscreenMap;
-$('#fsCloseBtn').addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); if (isFullscreen) toggleFullscreenMap(); });
+$('#fsCloseBtn').addEventListener('click', (e) => {
+  e.preventDefault(); e.stopPropagation();
+  if (isFullscreen) toggleFullscreenMap();
+});
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && isFullscreen) toggleFullscreenMap(); });
 
-/* ---------- ARAMA (SADECE 81 İL VE KALP BUTONU) ---------- */
-const inp = $('#search'), res = $('#results'); let searchTimer = null; let lastQuery = '';
+/* ---------- SAATLİK: fareyle sürükleyerek kaydırma (PC) ---------- */
+(() => {
+  const el = $('#hourly');
+  let down = false, sx = 0, sl = 0;
+  el.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'mouse') return;
+    down = true; sx = e.clientX; sl = el.scrollLeft;
+    el.style.scrollSnapType = 'none'; el.classList.add('drag');
+  });
+  window.addEventListener('pointermove', e => { if (down) el.scrollLeft = sl - (e.clientX - sx); });
+  window.addEventListener('pointerup', () => {
+    if (!down) return;
+    down = false; el.style.scrollSnapType = ''; el.classList.remove('drag');
+  });
+})();
 
-function renderSearchResults(provinceMatches) {
+/* ---------- ARAMA ---------- */
+const inp = $('#search'), res = $('#results');
+let searchTimer = null;
+
+function renderSearchResults(provinceMatches, apiMatches = []) {
   let html = '';
   const favs = getFavs();
-  
+
   if (provinceMatches.length) {
-    html += provinceMatches.map((c, i) => {
+    html += provinceMatches.map(c => {
       const isFav = favs.includes(c.n);
       return `
         <div class="result-row">
@@ -579,28 +725,48 @@ function renderSearchResults(provinceMatches) {
           <button class="fav-btn ${isFav ? 'is-fav' : 'not-fav'}" data-fav="${c.n}" title="${isFav ? 'Favorilerden Çıkar' : 'Favorilere Ekle'}">
             ${isFav ? '❤️' : '🤍'}
           </button>
-        </div>
-      `;
+        </div>`;
     }).join('');
   }
-  
-  if (!html) { res.innerHTML = '<div class="n" style="padding:10px 14px;font-size:.85rem">Sonuç bulunamadı</div>'; } else { res.innerHTML = html; }
+
+  if (apiMatches.length) {
+    if (html) html += `<div style="padding:8px 12px;font-size:.7rem;color:var(--muted);border-top:1px solid var(--line);margin-top:6px">Diğer yerleşim yerleri</div>`;
+    html += apiMatches.map(r => {
+      const sub = [r.admin2, r.admin1].filter(Boolean).join(', ');
+      return `
+        <button class="city-result" data-type="loc" data-lat="${r.latitude}" data-lon="${r.longitude}" data-name="${r.name}" data-admin1="${r.admin1 || ''}" data-admin2="${r.admin2 || ''}">
+          <span>${r.name}</span>
+          <small>${sub || 'Türkiye'}</small>
+        </button>`;
+    }).join('');
+  }
+
+  res.innerHTML = html || '<div class="n" style="padding:10px 14px;font-size:.85rem">Sonuç bulunamadı</div>';
   res.hidden = false;
 }
 
-function showResults() {
-  const q = norm(inp.value.trim()); 
+async function showResults() {
+  const q = inp.value.trim();
   if (!q) { res.hidden = true; return; }
-  lastQuery = q; 
-  
-  // Sadece yerel 81 il listesinden anında filtreleme yap
-  const provinceMatches = CITIES.filter(c => norm(c.n).includes(q));
+
+  const provinceMatches = CITIES.filter(c => norm(c.n).includes(norm(q)));
   renderSearchResults(provinceMatches);
+
+  clearTimeout(searchTimer);
+  if (q.length < 2) return;
+  searchTimer = setTimeout(async () => {
+    const apiResults = await searchLocations(q);
+    const filtered = apiResults.filter(r => !CITIES.some(c => norm(c.n) === norm(r.name)));
+    if (inp.value.trim() === q) renderSearchResults(provinceMatches, filtered);
+  }, 400);
 }
 
-inp.oninput = showResults; 
-inp.onfocus = () => { if(inp.value.trim() !== '') showResults(); };
-inp.onkeydown = e => { if (e.key === 'Enter') { const b = res.querySelector('button'); if (b) b.click(); } if (e.key === 'Escape') res.hidden = true; };
+inp.oninput = showResults;
+inp.onfocus = () => { if (inp.value.trim() !== '') showResults(); };
+inp.onkeydown = e => {
+  if (e.key === 'Enter') { const b = res.querySelector('button'); if (b) b.click(); }
+  if (e.key === 'Escape') res.hidden = true;
+};
 
 res.onclick = e => {
   const favBtn = e.target.closest('[data-fav]');
@@ -611,53 +777,87 @@ res.onclick = e => {
     if (favs.includes(cityName)) {
       favs = favs.filter(n => n !== cityName);
       toast(`${cityName} favorilerden çıkarıldı`);
+      saveFavs(favs);
     } else {
       favs.push(cityName);
       toast(`${cityName} favorilere eklendi`);
+      saveFavs(favs);
+      const c = CITIES.find(x => x.n === cityName);
+      // Henüz verisi yoksa getir, gelince favori kartını güncelle
+      if (c && c.t == null) fetchCitiesBatch([c]).then(() => { renderFavoritesUI(); renderMarkers(); });
     }
-    saveFavs(favs);
     showResults();
     return;
   }
 
-  const b = e.target.closest('button'); if (!b) return;
-  const type = b.dataset.type;
-  if (type === 'city') { 
-    const c = CITIES.find(c => c.n === b.dataset.n); 
-    if(c) selectCity(c); 
+  const b = e.target.closest('button');
+  if (!b) return;
+
+  if (b.dataset.type === 'city') {
+    const c = CITIES.find(c => c.n === b.dataset.n);
+    if (c) selectCity(c);
+  } else if (b.dataset.type === 'loc') {
+    selectCustomLocation({
+      name: b.dataset.name,
+      admin1: b.dataset.admin1 || null,
+      admin2: b.dataset.admin2 || null,
+      lat: parseFloat(b.dataset.lat),
+      lon: parseFloat(b.dataset.lon)
+    });
   }
-  inp.value = ''; res.hidden = true;
+  inp.value = '';
+  res.hidden = true;
 };
 
-setInterval(() => { const c = $('#clock'); if (c) c.textContent = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }); }, 1000);
+setInterval(() => {
+  const c = $('#clock');
+  if (c) c.textContent = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+}, 1000);
 
+function visibleCityList() {
+  const names = new Set([...SIDE_CITIES, ...BIG_CITIES, ...getFavs()]);
+  const list = [...names].map(n => CITIES.find(c => c.n === n)).filter(Boolean);
+  if (S.c && !S.c.custom && !list.includes(S.c)) list.push(S.c);
+  return list;
+}
+
+/* 5 dk otomatik yenile */
 setInterval(async () => {
   try {
-    const visibleCities = [S.c, ...CITIES.filter(c => BIG_CITIES.includes(c.n)), ...getFavs().map(n => CITIES.find(c => c.n === n))];
-    const uniqueCities = Array.from(new Set(visibleCities)).filter(c => c); 
-    
-    await fetchVisibleCitiesWeather(uniqueCities);
-    S.fx = await fetchDetailed(S.c.lat, S.c.lon); S.lastFxUpdate = Date.now();
+    await fetchCitiesBatch(visibleCityList());
+    S.lastFxUpdate = null;
+    await refreshSelectedWeather();
     if (S.mode === 'air') S.aqi = await fetchDetailedAQI(S.c.lat, S.c.lon);
-    renderDays(); if (S.mode === 'air') renderChart(); renderHourly(); renderCities(); renderMarkers();
-    renderFavoritesUI(); 
+    renderDays();
+    if (S.mode === 'air') renderChart();
+    renderHourly(); renderCities(); renderMarkers(); renderFavoritesUI();
     $('#bellDot').classList.remove('off');
-  } catch { }
+  } catch {}
 }, 300000);
 
 async function init() {
-  if (localStorage.getItem('wx.theme') === 'light') { document.body.classList.add('light'); }
+  if (localStorage.getItem('wx.theme') === 'light') document.body.classList.add('light');
+  S.f = localStorage.getItem('wx.unit') === 'F';
   checkUser();
   buildMap(); showLoading(); renderCities(); renderFavoritesUI();
+
   try {
-    const initCities = [S.c, ...CITIES.filter(c => BIG_CITIES.includes(c.n)), ...getFavs().map(n => CITIES.find(c => c.n === n))];
-    const uniqueInitCities = Array.from(new Set(initCities)).filter(c => c);
-    
-    await fetchVisibleCitiesWeather(uniqueInitCities);
-    S.fx = await fetchDetailed(S.c.lat, S.c.lon); S.lastFxUpdate = Date.now();
-    hideLoading(); renderDays(); if (S.mode === 'air') renderChart(); renderHourly(); renderCities(); renderMarkers();
-    renderFavoritesUI(); 
+    // Şehir listesi ve ayrıntılı tahmin aynı anda yüklensin
+    const [fx] = await Promise.all([fetchDetailed(S.c.lat, S.c.lon), fetchCitiesBatch(visibleCityList())]);
+    S.fx = fx;
+    S.lastFxUpdate = Date.now();
+    hideLoading(); renderDays();
+    if (S.mode === 'air') renderChart();
+    renderHourly(); renderCities(); renderMarkers(); renderFavoritesUI();
     S.cx = X(S.c.lon); S.cy = Y(S.c.lat);
-  } catch (e) { hideLoading(); toast('Hava durumu verisi alınamadı'); }
+  } catch (e) {
+    hideLoading(); toast('Hava durumu verisi alınamadı');
+  }
+
+  // Profil sayfasından gelen ?city=Ankara önceliklidir; yoksa ayarlardaki konum izni açıksa konuma git
+  const qCity = new URLSearchParams(location.search).get('city');
+  const target = qCity && CITIES.find(c => c.n === qCity);
+  if (target) selectCity(target);
+  else if (localStorage.getItem('wx.loc') === 'on') locateMe(true);
 }
 init();
