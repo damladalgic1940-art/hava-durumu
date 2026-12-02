@@ -7,7 +7,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css">
+<!-- ?v=2 : tarayıcı eski dosyayı önbellekten getirmesin diye -->
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <div class="app" id="app">
@@ -17,11 +18,11 @@
     <div class="loc">📍 <b id="locName">İstanbul</b>, Türkiye</div>
     <div class="search-wrap">
       <label class="search"><span>🔍</span><input id="search" placeholder="Şehir veya ilçe ara..." autocomplete="off"></label>
-            <div class="results" id="results" hidden style="max-height: 400px; overflow-y: auto;"></div>
+      <div class="results" id="results" hidden></div>
     </div>
     <button class="circle gps" id="gpsBtn" aria-label="Konumumu kullan" title="Konumumu kullan">📍</button>
-    
-    <a href="profil.html" class="user-btn" id="userBtn" style="margin-left: auto;">
+
+    <a href="login.html" class="user-btn" id="userBtn">
       <span id="userNameText">Giriş Yap / Kayıt Ol</span>
       <div class="avatar-sm">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -30,8 +31,8 @@
         </svg>
       </div>
     </a>
-    
-    <a href="settings.html" class="circle settings-btn" aria-label="Ayarlar" title="Ayarlar" style="margin-left: 10px;">
+
+    <a href="settings.html" class="circle settings-btn" aria-label="Ayarlar" title="Ayarlar">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="12" cy="12" r="3"></circle>
         <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
@@ -88,20 +89,19 @@
     </section>
 
     <aside class="right">
-      <!-- YENİ: Başlığın yanına Düzenle/Bitti butonu eklendi -->
       <div class="cities-head">
         <h3>Favori Şehirlerim</h3>
-        <button id="editFavBtn" style="color: var(--accent); font-weight: 600; font-size: 0.78rem; cursor: pointer;">Düzenle</button>
+        <button id="editFavBtn">Düzenle</button>
       </div>
-      <div class="cities" id="favorites" style="flex: none; margin-bottom: 24px; max-height: 260px;"></div>
-      
+      <div class="cities" id="favorites"></div>
+
       <div class="cities-head"><h3>Diğer büyük şehirler</h3><button id="showAll">Tümünü gör ›</button></div>
-      <div class="cities" id="cities" style="flex: 1;"></div>
+      <div class="cities" id="cities"></div>
     </aside>
   </main>
   <div class="pop" id="pop" hidden></div>
   <div class="toast" id="toast" hidden></div>
 </div>
-<script src="script.js"></script>
+<script src="script.js?v=2"></script>
 </body>
 </html>
