@@ -7,38 +7,80 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
-<body style="display:grid;place-items:center;background:var(--page);">
+<body class="auth-page">
 
-  <div class="auth-card" style="box-shadow: 0 20px 50px #0008; border-color:var(--line);">
-    <a href="index.html" class="auth-close" style="display:grid;place-items:center;text-decoration:none;">✕</a>
-    
-    <div style="text-align:center; margin-bottom: 24px;">
-      <div class="avatar lg" style="margin: 0 auto 16px; width: 80px; height: 80px;"></div>
-      <h2 id="profName" style="margin-bottom: 4px;">Kullanıcı</h2>
-      <p id="profMail" style="color: var(--muted); font-size: 0.9rem;">ornek@mail.com</p>
+  <div class="bg-shape shape-1"></div>
+  <div class="bg-shape shape-2"></div>
+
+  <div class="auth-card glass prof-card">
+    <a href="index.html" class="auth-close" aria-label="Kapat">✕</a>
+
+    <div class="prof-avatar" id="profAvatar" aria-hidden="true">?</div>
+    <h2 class="prof-name" id="profName">Kullanıcı</h2>
+    <p class="prof-mail" id="profMail">ornek@mail.com</p>
+
+    <div class="prof-stats">
+      <div class="prof-stat"><b id="stFav">0</b><span>Favori şehir</span></div>
+      <div class="prof-stat"><b id="stUnit">°C</b><span>Sıcaklık birimi</span></div>
+      <div class="prof-stat"><b id="stLoc">Kapalı</b><span>Konum izni</span></div>
     </div>
 
-    <div style="display:flex; flex-direction:column; gap:12px; margin-top:30px;">
-      <a href="index.html" class="auth-submit" style="text-align:center; text-decoration:none;">Ana Sayfaya Dön</a>
-      <button id="logoutBtn" style="width:100%; background:var(--cardbg); color:#ff7f72; border-radius:16px; padding:13px; font-weight:600; font-size:.9rem;">Çıkış Yap</button>
+    <div class="prof-sec">
+      <h3>Favori şehirlerim</h3>
+      <div class="prof-chips" id="favChips"></div>
+    </div>
+
+    <div class="prof-actions">
+      <a href="index.html" class="auth-submit wide">Ana Sayfaya Dön</a>
+      <a href="settings.html" class="prof-btn-sec">Ayarlar</a>
+      <button id="logoutBtn" class="btn-danger">Çıkış Yap</button>
     </div>
   </div>
 
 <script>
-  // Oturum kontrolü
-  const userStr = localStorage.getItem('wx.user');
-  if (!userStr) {
-    // Eğer giriş yapılmamışsa login sayfasına gönder
+  // Tema
+  try { if (localStorage.getItem('wx.theme') === 'light') document.body.classList.add('light'); } catch {}
+
+  // Oturum
+  let user = null;
+  try { user = JSON.parse(localStorage.getItem('wx.user')); } catch {}
+  if (!user) {
     window.location.href = 'login.html';
   } else {
-    const user = JSON.parse(userStr);
-    document.getElementById('profName').textContent = user.name;
-    document.getElementById('profMail').textContent = user.mail;
+    const name = (user.name || 'Kullanıcı').trim();
+    document.getElementById('profName').textContent = name;
+    document.getElementById('profMail').textContent = user.mail || '';
+    document.title = name + ' - Hava Durumu';
+
+    // Baş harfler (örn. "Damla Dalgıç" → "DD")
+    const parts = name.split(/\s+/).filter(Boolean);
+    const initials = ((parts[0]?.[0] || '') + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toLocaleUpperCase('tr');
+    document.getElementById('profAvatar').textContent = initials || '?';
   }
 
-  // Çıkış yap
+  // İstatistikler
+  let favs = [];
+  try { const raw = JSON.parse(localStorage.getItem('wx.favorites')); if (Array.isArray(raw)) favs = [...new Set(raw)]; } catch {}
+  document.getElementById('stFav').textContent = favs.length;
+  document.getElementById('stUnit').textContent = '°' + (localStorage.getItem('wx.unit') === 'F' ? 'F' : 'C');
+  document.getElementById('stLoc').textContent = localStorage.getItem('wx.loc') === 'on' ? 'Açık' : 'Kapalı';
+
+  // Favori şehir çipleri (tıklayınca ana sayfada o şehir açılır)
+  const chips = document.getElementById('favChips');
+  if (favs.length) {
+    favs.forEach(n => {
+      const a = document.createElement('a');
+      a.className = 'prof-chip';
+      a.href = 'index.html?city=' + encodeURIComponent(n);
+      a.textContent = '❤️ ' + n;
+      chips.appendChild(a);
+    });
+  } else {
+    chips.innerHTML = '<p class="prof-empty">Henüz favori şehrin yok. <a href="index.html">Ana sayfada</a> arama kutusundan ekleyebilirsin.</p>';
+  }
+
   document.getElementById('logoutBtn').onclick = () => {
     localStorage.removeItem('wx.user');
     window.location.href = 'index.html';
