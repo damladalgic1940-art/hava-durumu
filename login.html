@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Giriş Yap - Hava Durumu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="auth-page">
+
+  <div class="bg-shape shape-1"></div>
+  <div class="bg-shape shape-2"></div>
+
+  <div class="auth-card glass">
+    <a href="index.html" class="auth-close" aria-label="Kapat">✕</a>
+    
+    <div class="auth-header">
+      <h2 id="authTitle">Tekrar Hoş Geldin</h2>
+      <p class="auth-sub" id="authSub">Hesabına giriş yap, hava durumunu kişiselleştir.</p>
+    </div>
+    
+    <form id="authForm" autocomplete="on">
+      <label class="field" id="nameField" hidden>
+        <span>Ad Soyad</span>
+        <input id="authName" type="text" placeholder="Adın Soyadın">
+      </label>
+      <label class="field">
+        <span>E-posta Adresi</span>
+        <input id="authMail" type="email" placeholder="ornek@mail.com" required>
+      </label>
+      <label class="field">
+        <span>Şifre</span>
+        <input id="authPass" type="password" placeholder="••••••••" required minlength="4">
+      </label>
+      <p class="auth-err" id="authErr" hidden></p>
+      
+      <button class="auth-submit" type="submit" id="authSubmit">Giriş Yap</button>
+    </form>
+    
+    <p class="auth-switch">
+      <span id="authSwitchText">Hesabın yok mu?</span>
+      <button type="button" id="authSwitch">Hemen Kayıt Ol</button>
+    </p>
+  </div>
+
+<script>
+  // Zaten giriş yapılmışsa profile yönlendir
+  if (localStorage.getItem('wx.user')) {
+    window.location.href = 'profil.html';
+  }
+
+  let authMode = 'login';
+  function applyAuthMode() {
+    const isReg = authMode === 'register';
+    document.getElementById('authTitle').textContent = isReg ? 'Aramıza Katıl' : 'Tekrar Hoş Geldin';
+    document.getElementById('authSub').textContent = isReg
+      ? 'Hesap oluştur, tercihlerin cihazında güvende kalsın.'
+      : 'Hesabına giriş yap, hava durumunu kişiselleştir.';
+    document.getElementById('authSubmit').textContent = isReg ? 'Kayıt Ol' : 'Giriş Yap';
+    document.getElementById('authSwitchText').textContent = isReg ? 'Zaten hesabın var mı?' : 'Hesabın yok mu?';
+    document.getElementById('authSwitch').textContent = isReg ? 'Giriş Yap' : 'Hemen Kayıt Ol';
+    document.getElementById('nameField').hidden = !isReg;
+    document.getElementById('authErr').hidden = true;
+  }
+
+  document.getElementById('authSwitch').onclick = () => {
+    authMode = authMode === 'login' ? 'register' : 'login';
+    applyAuthMode();
+  };
+
+  // Veritabanı Fonksiyonları (Hata toleranslı)
+  function getUsersDB() {
+    try {
+      const db = localStorage.getItem('wx.users_db');
+      return db ? JSON.parse(db) : [];
+    } catch (e) {
+      return []; // Hata varsa sıfırdan başlat
+    }
+  }
+  function saveUsersDB(users) {
+    localStorage.setItem('wx.users_db', JSON.stringify(users));
+  }
+
+  document.getElementById('authForm').onsubmit = e => {
+    e.preventDefault();
+    const name = document.getElementById('authName').value.trim();
+    const mail = document.getElementById('authMail').value.trim().toLowerCase();
+    const pass = document.getElementById('authPass').value;
+    const err = document.getElementById('authErr');
+    const users = getUsersDB();
+
+    if (!mail || !/^\S+@\S+\.\S+$/.test(mail)) { 
+      err.textContent = 'Lütfen geçerli bir e-posta adresi girin.'; err.hidden = false; return; 
+    }
+    if (pass.length < 4) { 
+      err.textContent = 'Şifreniz en az 4 karakter olmalıdır.'; err.hidden = false; return; 
+    }
+
+    if (authMode === 'register') {
+      if (!name) { 
+        err.textContent = 'Lütfen adınızı girin.'; err.hidden = false; return; 
+      }
+      
+      // Aynı mail var mı?
+      if (users.some(u => u.mail === mail)) {
+        err.textContent = 'Bu e-posta adresi zaten kayıtlı.'; err.hidden = false; return;
+      }
+      
+      // Yeni kullanıcıyı kaydet
+      users.push({ name, mail, pass });
+      saveUsersDB(users);
+      
+      // Oturumu başlat ve profile git
+      localStorage.setItem('wx.user', JSON.stringify({ name, mail }));
+      window.location.href = 'profil.html';
+      
+    } else {
+      // Giriş yap
+      const existingUser = users.find(u => u.mail === mail && u.pass === pass);
+      
+      if (!existingUser) {
+        err.textContent = 'Hatalı e-posta veya şifre! (Önce kayıt olmalısınız)'; err.hidden = false; return;
+      }
+      
+      // Oturumu başlat ve profile git
+      localStorage.setItem('wx.user', JSON.stringify({ name: existingUser.name, mail: existingUser.mail }));
+      window.location.href = 'profil.html';
+    }
+  };
+</script>
+<script>if(localStorage.getItem('wx.theme')==='light')document.body.classList.add('light')</script>.
+</body>
+</html>

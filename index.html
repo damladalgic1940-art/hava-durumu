@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hava Durumu – Türkiye</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<!-- ?v=2 : tarayıcı eski dosyayı önbellekten getirmesin diye -->
+<link rel="stylesheet" href="style.css?v=2">
+</head>
+<body>
+<div class="app" id="app">
+  <header class="top">
+    <button class="circle" id="menuBtn" data-pop aria-label="Menü">▦</button>
+    <button class="circle" id="bellBtn" data-pop aria-label="Bildirimler">🔔<i class="dot" id="bellDot"></i></button>
+    <div class="loc">📍 <b id="locName">İstanbul</b>, Türkiye</div>
+    <div class="search-wrap">
+      <label class="search"><span>🔍</span><input id="search" placeholder="Şehir veya ilçe ara..." autocomplete="off"></label>
+      <div class="results" id="results" hidden></div>
+    </div>
+    <button class="circle gps" id="gpsBtn" aria-label="Konumumu kullan" title="Konumumu kullan">📍</button>
+
+    <a href="login.html" class="user-btn" id="userBtn">
+      <span id="userNameText">Giriş Yap / Kayıt Ol</span>
+      <div class="avatar-sm">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+          <circle cx="12" cy="7" r="4"></circle>
+        </svg>
+      </div>
+    </a>
+
+    <a href="settings.html" class="circle settings-btn" aria-label="Ayarlar" title="Ayarlar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+      </svg>
+    </a>
+  </header>
+
+  <main class="grid">
+    <section class="left">
+      <div class="days-wrap" id="daysWrap">
+        <div class="row-head">
+          <nav class="range">
+            <button data-r="week" class="active">Önümüzdeki 7 gün</button>
+          </nav>
+          <div class="seg">
+            <button class="active" data-m="forecast">Tahmin</button>
+            <button data-m="air">Hava kalitesi</button>
+          </div>
+        </div>
+        <div class="days" id="days"></div>
+      </div>
+
+      <div class="chart-wrap" id="chartWrap" hidden>
+        <h3 id="chartTitle">Yağış ihtimali</h3>
+        <div class="chart" id="chart"></div>
+      </div>
+
+      <div class="hourly-wrap">
+        <div class="hourly-head">
+          <h3>Saatlik tahmin</h3>
+          <span class="hourly-sub" id="hourlySub">Bugün · İstanbul</span>
+        </div>
+        <div class="hourly" id="hourly"></div>
+      </div>
+
+      <div class="map-head">
+        <h2>Türkiye haritası</h2>
+        <button class="pill" id="wideBtn">Geniş görünüm ✦</button>
+      </div>
+      <div class="map" id="map">
+        <button class="mbtn fs-close" id="fsCloseBtn" aria-label="Küçült">✕</button>
+        <button class="mbtn tl" id="backBtn" aria-label="Sıfırla">↩</button>
+        <button class="mbtn tr" id="layerBtn" aria-label="Katman">◈</button>
+        <div class="tag" id="tag">Katman: Hava</div>
+        <div class="zoom"><button id="zin" aria-label="Yakınlaştır">+</button><button id="zout" aria-label="Uzaklaştır">−</button></div>
+        <button class="mbtn locate" id="locBtn" aria-label="Konumuma git">⌖</button>
+        <div class="stage" id="stage"></div>
+        <div class="promo" id="promo">
+          <p>Rüzgar, hava ve deniz durumunu haritada keşfedin.</p>
+          <div class="storm"></div>
+          <button class="cta" id="startBtn">Başla</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="right">
+      <div class="cities-head">
+        <h3>Favori Şehirlerim</h3>
+        <button id="editFavBtn">Düzenle</button>
+      </div>
+      <div class="cities" id="favorites"></div>
+
+      <div class="cities-head"><h3>Diğer büyük şehirler</h3><button id="showAll">Tümünü gör ›</button></div>
+      <div class="cities" id="cities"></div>
+    </aside>
+  </main>
+  <div class="pop" id="pop" hidden></div>
+  <div class="toast" id="toast" hidden></div>
+</div>
+<script src="script.js?v=2"></script>
+</body>
+</html>
