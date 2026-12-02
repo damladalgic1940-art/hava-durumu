@@ -6,7 +6,6 @@ HTML5, CSS3 ve Vanilla JavaScript ile geliştirilmiş modern, duyarlı hava duru
 ![CSS3](https://img.shields.io/badge/CSS3-1572B6?logo=css3&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)
 
-![Masaüstü görünüm](masaustu.png)
 
 ## ✨ Özellikler
 
