@@ -1,17 +1,34 @@
+<div align="center">
+
 # 🌦️ Hava Durumu – Türkiye
 
-HTML5, CSS3 ve Vanilla JavaScript ile geliştirilmiş modern, duyarlı (responsive) hava durumu uygulaması. Open-Meteo ve BigDataCloud API'leri ile gerçek zamanlı hava durumu, hava kalitesi ve konum verilerini gösterir.
+HTML5, CSS3 ve Vanilla JavaScript ile geliştirilmiş modern, duyarlı hava durumu uygulaması.
 
-## 🚀 Kullanılan Teknolojiler
+![HTML5](https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white)
+![CSS3](https://img.shields.io/badge/CSS3-1572B6?logo=css3&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)
+![Open-Meteo](https://img.shields.io/badge/API-Open--Meteo-4a90d9)
 
-- HTML5
-- CSS3 (Grid, Flexbox, CSS Variables, Container Query)
-- Vanilla JavaScript (ES6+)
-- Open-Meteo API (tahmin, hava kalitesi, şehir arama)
-- BigDataCloud API (konumdan şehir/ilçe bulma)
-- Geolocation API
-- LocalStorage
-- SVG
+### 🔗 [Canlı Demo](https://KULLANICI_ADI.github.io/REPO_ADI/)
+
+<img src="screenshots/masaustu.png" alt="Masaüstü görünüm" width="90%">
+
+</div>
+
+## 🎬 Tanıtım Videosu
+
+<!-- GitHub'da bu dosyayı düzenlerken videoyu (mp4) buraya sürükleyip bırak; otomatik link oluşur. Oluşan linki bu satırın yerine yapıştır. -->
+https://github.com/user-attachments/assets/VIDEO_ID
+
+## 📸 Ekran Görüntüleri
+
+| Masaüstü | Mobil |
+|:---:|:---:|
+| <img src="screenshots/masaustu.png" width="480"> | <img src="screenshots/mobil.png" width="220"> |
+
+| Hava kalitesi | Harita | Profil |
+|:---:|:---:|:---:|
+| <img src="screenshots/hava-kalitesi.png" width="300"> | <img src="screenshots/harita.png" width="300"> | <img src="screenshots/profil.png" width="300"> |
 
 ## ✨ Özellikler
 
@@ -26,6 +43,17 @@ HTML5, CSS3 ve Vanilla JavaScript ile geliştirilmiş modern, duyarlı (responsi
 - SVG koordinatlarıyla oluşturulmuş, yakınlaştırılabilir Türkiye haritası (hava, sıcaklık, rüzgar ve yağış katmanları)
 - Tam ekran harita
 - PC, tablet ve mobil uyumlu tasarım
+
+## 🚀 Kullanılan Teknolojiler
+
+- HTML5
+- CSS3 (Grid, Flexbox, CSS Variables, Container Query)
+- Vanilla JavaScript (ES6+)
+- Open-Meteo API (tahmin, hava kalitesi, şehir arama)
+- BigDataCloud API (konumdan şehir/ilçe bulma)
+- Geolocation API
+- LocalStorage
+- SVG
 
 ## 🔧 Teknik Detaylar
 
