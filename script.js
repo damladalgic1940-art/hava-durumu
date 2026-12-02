@@ -151,7 +151,7 @@ const S = {
   customLoc: null, lastFxUpdate: null, selDay: -1
 };
 const BIG_CITIES = ['İstanbul','Ankara','İzmir'];                       // haritada en başta görünenler
-const SIDE_CITIES = ['İstanbul','Ankara','İzmir','Bursa','Antalya','Adana','Konya','Gaziantep']; // sağ kolon
+const SIDE_CITIES = ['İstanbul','Ankara','İzmir','Bursa','Antalya','Adana','Trabzon','Gaziantep']; // sağ kolon
 
 /* ---------- FAVORİLER ---------- */
 let favEditMode = false;
