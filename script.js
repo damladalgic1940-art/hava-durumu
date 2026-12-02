@@ -151,7 +151,7 @@ const S = {
   customLoc: null, lastFxUpdate: null, selDay: -1
 };
 const BIG_CITIES = ['İstanbul','Ankara','İzmir'];                       // haritada en başta görünenler
-const SIDE_CITIES = ['İstanbul','Ankara','İzmir','Bursa','Antalya','Adana','Trabzon','Gaziantep']; // sağ kolon
+const SIDE_CITIES = ['İstanbul','Ankara','İzmir','Bursa','Antalya', 'Adana', 'Trabzon', 'Gaziantep', 'Konya', 'Erzurum', 'Diyarbakır']; // sağ kolon
 
 /* ---------- FAVORİLER ---------- */
 let favEditMode = false;
@@ -420,7 +420,7 @@ function buildMap() {
 
 function renderMarkers() {
   const showAll = S.z >= 2;
-  const listToShow = showAll ? CITIES : CITIES.filter(c => BIG_CITIES.includes(c.n));
+  const listToShow = showAll ? CITIES : CITIES.filter(c => SIDE_CITIES.includes(c.n));
   const val = c => {
     if (S.layer === 0) return c.i || '⏳';
     if (S.layer === 1) return c.t != null ? deg(c.t) : '--';
