@@ -9,7 +9,7 @@ HTML5, CSS3 ve Vanilla JavaScript ile geliştirilmiş modern, duyarlı hava duru
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)
 ![Open-Meteo](https://img.shields.io/badge/API-Open--Meteo-4a90d9)
 
-### 🔗 [Canlı Demo](https://damladalgic1940-art.github.io/hava-durumu/)
+### 🔗 [Canlı Demo]([https://damladalgic1940-art.github.io/hava-durumu/])
 
 <img src="screenshots/masaustu.png" alt="Masaüstü görünüm" width="90%">
 
