@@ -359,16 +359,4 @@ body.light .prof-stat{background:rgba(0,0,0,.03)}
 .prof-btn-sec:hover{border-color:var(--accent)}
 @media (max-width:768px){.prof-card{padding:40px 18px 22px}}
 
-/* Chrome, Edge, Safari ve yeni nesil tarayıcılar için */
-::-webkit-scrollbar {
-  display: none;
-  width: 0;
-  height: 0;
-}
 
-/* Firefox ve eski Edge için */
-html,
-body {
-  scrollbar-width: none; /* Firefox */
-  -ms-overflow-style: none; /* IE / eski Edge */
-}
