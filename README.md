@@ -153,16 +153,6 @@ cd Hava-Durumu-Turkiye
 
 ---
 
-## 📂 Proje Görsel Dosyaları
-
-```text
-assets/
-├── mobile-home.png
-├── desktop-home.png
-└── demo.gif
-```
-
----
 
 ## 🎯 Proje Amacı
 
