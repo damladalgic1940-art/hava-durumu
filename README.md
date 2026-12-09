@@ -19,7 +19,7 @@
 
 Geniş ekranlar için tasarlanmış masaüstü arayüzü.
 
-<p align="center">
+<p>
   <img src="desktop-home.png" alt="Hava Durumu PC Ana Sayfa" width="850">
 </p>
 
