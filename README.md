@@ -35,7 +35,7 @@ Uygulamanın özelliklerini, mobil arayüzünü ve kullanım deneyimini aşağı
   </a>
 </p>
 
----
+
 
 ## ✨ Özellikler
 
