@@ -15,7 +15,7 @@
 </p>
 
 ---
-📸 Uygulama Görselleri
+# 📸 Uygulama Görselleri
 
 💻 Masaüstü Görünümü
 Geniş ekranlar için tasarlanmış masaüstü arayüzü.
@@ -23,7 +23,7 @@ Geniş ekranlar için tasarlanmış masaüstü arayüzü.
 <p align="center">
   <img src="desktop-home.png" alt="Hava Durumu PC Ana Sayfa" width="850">
 </p>
----
+
 
 ## 🎬 Uygulama Tanıtım Videosu
 
