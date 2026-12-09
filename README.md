@@ -15,7 +15,7 @@
 </p>
 
 ---
-# 💻 Masaüstü Görünümü
+## 💻 Masaüstü Görünümü
 
 Geniş ekranlar için tasarlanmış masaüstü arayüzü.
 
@@ -24,7 +24,7 @@ Geniş ekranlar için tasarlanmış masaüstü arayüzü.
 </p>
 
 
-## 🎬 Uygulama Tanıtım Videosu
+## 🎬 Mobil Uygulama Tanıtım Videosu
 
 Uygulamanın özelliklerini, mobil arayüzünü ve kullanım deneyimini aşağıdaki bağlantıdan inceleyebilirsiniz.
 
