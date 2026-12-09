@@ -23,7 +23,7 @@
 Uygulamanın mobil cihazlar için optimize edilmiş ana sayfası.
 
 <p align="center">
-  <img src="assets/mobile-home.png" alt="Hava Durumu Mobil Ana Sayfa" width="300">
+  <img src="mobile-home.png" alt="Hava Durumu Mobil Ana Sayfa" width="300">
 </p>
 
 ### 💻 Masaüstü Görünümü
@@ -31,7 +31,7 @@ Uygulamanın mobil cihazlar için optimize edilmiş ana sayfası.
 Geniş ekranlar için tasarlanmış masaüstü arayüzü.
 
 <p align="center">
-  <img src="assets/desktop-home.png" alt="Hava Durumu PC Ana Sayfa" width="850">
+  <img src="desktop-home.png" alt="Hava Durumu PC Ana Sayfa" width="850">
 </p>
 
 ---
