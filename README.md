@@ -18,20 +18,16 @@
 
 ## 📸 Uygulama Görselleri
 
-### 📱 Mobil Görünüm
-
-Uygulamanın mobil cihazlar için optimize edilmiş ana sayfası.
-
-<p align="center">
-  <img src="mobile-home.png" alt="Hava Durumu Mobil Ana Sayfa" width="300">
-</p>
-
 ### 💻 Masaüstü Görünümü
 
-Geniş ekranlar için tasarlanmış masaüstü arayüzü.
+<p align="center">
+  <img src="assets/desktop-home.png" width="90%" alt="Masaüstü görünümü">
+</p>
+
+### 📱 Mobil Görünüm
 
 <p align="center">
-  <img src="desktop-home.png" alt="Hava Durumu PC Ana Sayfa" width="850">
+  <img src="assets/mobile-home.png" width="280" alt="Mobil görünüm">
 </p>
 
 ---
