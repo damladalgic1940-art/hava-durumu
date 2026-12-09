@@ -15,21 +15,14 @@
 </p>
 
 ---
+📸 Uygulama Görselleri
 
-## 📸 Uygulama Görselleri
-
-### 💻 Masaüstü Görünümü
-
-<p align="center">
-  <img src="desktop-home.png" width="90%" alt="Masaüstü görünümü">
-</p>
-
-### 📱 Mobil Görünüm
+💻 Masaüstü Görünümü
+Geniş ekranlar için tasarlanmış masaüstü arayüzü.
 
 <p align="center">
-  <img src="mobile-home.png" width="280" alt="Mobil görünüm">
+  <img src="assets/desktop-home.png" alt="Hava Durumu PC Ana Sayfa" width="850">
 </p>
-
 ---
 
 ## 🎬 Uygulama Tanıtım Videosu
