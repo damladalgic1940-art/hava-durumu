@@ -41,7 +41,7 @@ Geniş ekranlar için tasarlanmış masaüstü arayüzü.
 Uygulamanın özelliklerini, mobil arayüzünü ve kullanım deneyimini aşağıdaki bağlantıdan inceleyebilirsiniz.
 
 <p align="center">
-  <a href="(https://github.com/user-attachments/assets/9e4804c6-f4dd-4c82-b56d-e034b1103c20)">
+  <a href="https://github.com/user-attachments/assets/9e4804c6-f4dd-4c82-b56d-e034b1103c20">
     <img src="https://img.shields.io/badge/▶_Uygulama_Tanıtım_Videosunu_İzle-1E88E5?style=for-the-badge&logo=youtube&logoColor=white" alt="Tanıtım Videosu">
   </a>
 </p>
