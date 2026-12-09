@@ -21,7 +21,7 @@
 Geniş ekranlar için tasarlanmış masaüstü arayüzü.
 
 <p align="center">
-  <img src="assets/desktop-home.png" alt="Hava Durumu PC Ana Sayfa" width="850">
+  <img src="desktop-home.png" alt="Hava Durumu PC Ana Sayfa" width="850">
 </p>
 ---
 
@@ -31,7 +31,7 @@ Uygulamanın özelliklerini, mobil arayüzünü ve kullanım deneyimini aşağı
 
 <p align="center">
   <a href="https://github.com/user-attachments/assets/9e4804c6-f4dd-4c82-b56d-e034b1103c20">
-    <img src="https://img.shields.io/badge/▶_Uygulama_Tanıtım_Videosunu_İzle-1E88E5?style=for-the-badge&logo=youtube&logoColor=white" alt="Tanıtım Videosu">
+    <img src="https://img.shields.io/badge/▶_Mobil_Uygulama_Tanıtım_Videosunu_İzle-1E88E5?style=for-the-badge&logo=youtube&logoColor=white" alt="Tanıtım Videosu">
   </a>
 </p>
 
