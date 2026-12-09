@@ -21,13 +21,13 @@
 ### 💻 Masaüstü Görünümü
 
 <p align="center">
-  <img src="assets/desktop-home.png" width="90%" alt="Masaüstü görünümü">
+  <img src="desktop-home.png" width="90%" alt="Masaüstü görünümü">
 </p>
 
 ### 📱 Mobil Görünüm
 
 <p align="center">
-  <img src="assets/mobile-home.png" width="280" alt="Mobil görünüm">
+  <img src="mobile-home.png" width="280" alt="Mobil görünüm">
 </p>
 
 ---
