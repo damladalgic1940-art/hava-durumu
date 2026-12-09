@@ -15,9 +15,8 @@
 </p>
 
 ---
-# 📸 Uygulama Görselleri
+# 💻 Masaüstü Görünümü
 
-💻 Masaüstü Görünümü
 Geniş ekranlar için tasarlanmış masaüstü arayüzü.
 
 <p align="center">
